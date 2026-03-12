@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BizManager Pro 🏪</title>
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BizManager">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--card:#141e33;--card2:#192038;
+  --border:#1e2d47;--border2:#263550;
+  --acc:#00e5b0;--acc2:#00b88a;--accG:rgba(0,229,176,.13);
+  --red:#ff4757;--yellow:#ffd32a;--blue:#4fc3f7;--purple:#a78bfa;--green:#22d3a5;
+  --t1:#e8f0ff;--t2:#8899bb;--t3:#3d5070;
+  --r:12px;--r2:8px;--sh:0 4px 24px rgba(0,0,0,.5);
+  --font:'Nunito',sans-serif;
+  --font-ur:'Noto Nastaliq Urdu','Nunito',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);font-size:14px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+
+/* ===== URDU MODE ===== */
+body.ur{font-family:var(--font-ur);direction:rtl;text-align:right;line-height:2}
+body.ur .drawer{left:auto;right:0;transform:translateX(100%);border-right:none;border-left:1px solid var(--border)}
+body.ur .drawer.open{transform:translateX(0)}
+body.ur .biz-drop{left:10px;right:10px}
+body.ur .biz-btn .bb-name{text-align:right}
+body.ur table{direction:rtl}
+body.ur th,body.ur td{text-align:right}
+body.ur .ta{justify-content:flex-start}
+body.ur .mo-box{direction:rtl;text-align:right}
+body.ur .bn-badge{right:auto;left:calc(50% - 14px)}
+body.ur input,body.ur select,body.ur textarea{text-align:right;direction:rtl}
+body.ur .cart-sum .sr{flex-direction:row-reverse}
+body.ur .pnd-amt{margin-left:0;margin-right:auto}
+body.ur .topbar{flex-direction:row-reverse}
+body.ur .tb-title{text-align:right}
+
+/* ===== LOADING ===== */
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px}
+.ld-logo{font-size:72px;animation:pop 1.4s ease-in-out infinite}
+.ld-title{font-size:22px;font-weight:900;color:var(--acc);letter-spacing:3px}
+.ld-bar{width:180px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.ld-bar::after{content:'';display:block;height:100%;width:35%;background:var(--acc);border-radius:2px;animation:slide 1.1s ease-in-out infinite}
+.ld-sub{font-size:12px;color:var(--t3);font-weight:600}
+@keyframes pop{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.12) rotate(-5deg)}}
+@keyframes slide{0%{transform:translateX(-200%)}100%{transform:translateX(450%)}}
+
+/* ===== LAYOUT ===== */
+#app{display:none;flex-direction:column;min-height:100vh}
+
+/* ===== TOPBAR ===== */
+.topbar{position:sticky;top:0;z-index:200;background:rgba(17,24,39,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.tb-menu{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:8px 10px;color:var(--t1);font-size:18px;line-height:1;flex-shrink:0}
+.tb-title{flex:1;font-size:16px;font-weight:900}
+.tb-actions{display:flex;gap:7px;align-items:center;flex-shrink:0}
+.tb-btn.ac{background:var(--acc);color:#000;border:none;border-radius:var(--r2);padding:7px 13px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:5px}
+.lang-sel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:7px 9px;color:var(--t1);font-size:12px;font-weight:700;cursor:pointer}
+
+/* ===== BOTTOM NAV ===== */
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,24,39,.97);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;cursor:pointer;color:var(--t3);font-size:10px;font-weight:700;transition:.2s;gap:3px;position:relative}
+.bn-item .bn-icon{font-size:20px;line-height:1}
+.bn-item.active{color:var(--acc)}
+.bn-item.active .bn-icon{transform:scale(1.1)}
+.bn-badge{position:absolute;top:6px;right:calc(50% - 14px);background:var(--red);color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;display:none}
+
+/* ===== DRAWER ===== */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none}
+.drawer-overlay.show{display:block}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:265px;background:var(--bg2);border-right:1px solid var(--border);z-index:301;transform:translateX(-100%);transition:.3s ease;display:flex;flex-direction:column;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.dr-logo{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.dr-logo .dl-icon{font-size:30px}
+.dr-logo .dl-txt{font-size:16px;font-weight:900;color:var(--acc)}
+.dr-logo .dl-sub{font-size:11px;color:var(--t3);font-weight:600}
+.dr-biz{padding:10px;border-bottom:1px solid var(--border);position:relative}
+.biz-btn{width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:10px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:.2s;color:var(--t1)}
+.biz-btn:hover{border-color:var(--acc)}
+.biz-btn .bb-icon{font-size:20px;flex-shrink:0}
+.biz-btn .bb-name{font-size:13px;font-weight:800;flex:1;text-align:left}
+.biz-btn .bb-type{font-size:11px;color:var(--t2)}
+.biz-drop{position:absolute;left:10px;right:10px;top:calc(100%+2px);background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);z-index:10;display:none;overflow:hidden}
+.biz-drop.show{display:block;animation:fadeUp .2s}
+.bd-item{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer;font-size:13px;font-weight:700;transition:background .2s}
+.bd-item:hover{background:var(--bg)}
+.bd-item.cur{color:var(--acc)}
+.bd-add{border-top:1px solid var(--border);padding:10px 13px;font-size:12px;font-weight:800;color:var(--acc);cursor:pointer;display:flex;align-items:center;gap:6px}
+.bd-add:hover{background:var(--accG)}
+.dr-nav{flex:1;padding:8px}
+.dn-sec{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;padding:10px 8px 3px}
+body.ur .dn-sec{letter-spacing:0;font-size:12px}
+.dn-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r2);cursor:pointer;color:var(--t2);font-weight:700;font-size:13px;transition:.2s;margin-bottom:1px}
+.dn-item:hover{background:var(--card);color:var(--t1)}
+.dn-item.active{background:var(--accG);color:var(--acc);border:1px solid rgba(0,229,176,.18)}
+.dn-item .di-icon{font-size:17px;width:20px;text-align:center;flex-shrink:0}
+.dr-foot{padding:10px;border-top:1px solid var(--border);display:flex;gap:7px}
+.dr-foot button{flex:1;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);color:var(--t2);font-size:11px;font-weight:700;transition:.2s}
+.dr-foot button:hover{border-color:var(--acc);color:var(--acc)}
+
+/* ===== PAGES ===== */
+.page-wrap{padding:14px;padding-bottom:80px;flex:1}
+.page{display:none;animation:fadeUp .25s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== PAGE HEADER ===== */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.ph-title{font-size:20px;font-weight:900}
+.ph-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+/* ===== STAT CARDS ===== */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:540px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.stats{grid-template-columns:repeat(6,1fr)}}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;position:relative;overflow:hidden;transition:.2s}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.sc.tl::before{background:var(--acc)}.sc.gr::before{background:var(--green)}
+.sc.bl::before{background:var(--blue)}.sc.ye::before{background:var(--yellow)}
+.sc.re::before{background:var(--red)}.sc.pu::before{background:var(--purple)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.sc-icon{font-size:24px;margin-bottom:6px}
+.sc-lbl{font-size:11px;color:var(--t2);font-weight:800;margin-bottom:3px}
+body.ur .sc-lbl{font-size:13px;letter-spacing:0}
+.sc-val{font-size:18px;font-weight:900;line-height:1.2}
+
+/* ===== BUTTONS ===== */
+.btn{padding:9px 16px;border-radius:var(--r2);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px;transition:.2s;cursor:pointer;border:none}
+.btn-p{background:var(--acc);color:#000}.btn-p:hover{background:var(--acc2);transform:translateY(-1px)}
+.btn-s{background:var(--card);border:1px solid var(--border);color:var(--t1)}.btn-s:hover{border-color:var(--acc);color:var(--acc)}
+.btn-d{background:rgba(255,71,87,.13);border:1px solid var(--red);color:var(--red)}.btn-d:hover{background:var(--red);color:#fff}
+.btn-g{background:var(--green);color:#000}.btn-g:hover{opacity:.88}
+.btn-w{background:#25D366;color:#fff}.btn-w:hover{background:#128C7E}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-full{width:100%;justify-content:center}
+.btn-lg{padding:13px 22px;font-size:15px}
+
+/* ===== SEARCH ===== */
+.srch{position:relative;flex:1;max-width:280px}
+.srch input{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);padding:8px 12px 8px 33px;color:var(--t1);font-size:13px;font-weight:600}
+body.ur .srch input{padding:8px 33px 8px 12px}
+.srch input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accG)}
+.srch .si{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t3)}
+body.ur .srch .si{left:auto;right:9px}
+
+/* ===== FORMS ===== */
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:11px;font-weight:800;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+body.ur .fl{font-size:13px;text-transform:none;letter-spacing:0;font-family:var(--font-ur)}
+.fc{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r2);padding:9px 11px;color:var(--t1);font-size:13px;font-weight:600;transition:.2s}
+.fc:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accG)}
+.fc option{background:var(--bg)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+@media(max-width:480px){.fr,.fr3{grid-template-columns:1fr}}
+
+/* ===== TABLES ===== */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--bg2);border-bottom:1px solid var(--border)}
+th{padding:11px 13px;text-align:left;font-size:10px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.9px;white-space:nowrap}
+body.ur th{text-align:right;font-size:12px;text-transform:none;letter-spacing:0;font-family:var(--font-ur)}
+td{padding:11px 13px;border-bottom:1px solid rgba(30,45,71,.5);vertical-align:middle}
+body.ur td{text-align:right}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--card2)}
+.td-n{font-weight:800;color:var(--t1)}
+.td-s{font-size:11px;color:var(--t2);margin-top:2px}
+.no-row td{text-align:center!important;padding:40px;color:var(--t3);font-style:italic}
+
+/* ===== BADGES ===== */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.b-g{background:rgba(34,211,165,.13);color:var(--green);border:1px solid rgba(34,211,165,.25)}
+.b-y{background:rgba(255,211,42,.13);color:var(--yellow);border:1px solid rgba(255,211,42,.25)}
+.b-r{background:rgba(255,71,87,.13);color:var(--red);border:1px solid rgba(255,71,87,.25)}
+.b-b{background:rgba(79,195,247,.13);color:var(--blue);border:1px solid rgba(79,195,247,.25)}
+.b-a{background:var(--accG);color:var(--acc);border:1px solid rgba(0,229,176,.25)}
+
+/* ===== TABLE ACTIONS ===== */
+.ta{display:flex;gap:5px;flex-wrap:wrap}
+.ab{padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:.2s}
+.ab-e{background:rgba(79,195,247,.13);color:var(--blue)}.ab-e:hover{background:var(--blue);color:#000}
+.ab-d{background:rgba(255,71,87,.13);color:var(--red)}.ab-d:hover{background:var(--red);color:#fff}
+.ab-v{background:var(--accG);color:var(--acc)}.ab-v:hover{background:var(--acc);color:#000}
+.ab-p{background:rgba(34,211,165,.13);color:var(--green)}.ab-p:hover{background:var(--green);color:#000}
+
+/* ===== MODAL ===== */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;z-index:500;padding:0;animation:fadeIn .2s}
+.mo.hidden{display:none}
+@media(min-width:600px){.mo{align-items:center;padding:16px}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.mo-box{background:var(--card);border:1px solid var(--border);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:slideUp .28s ease;border-radius:18px 18px 0 0}
+@media(min-width:600px){.mo-box{border-radius:var(--r)}}
+@keyframes slideUp{from{transform:translateY(25px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mo-hd{padding:18px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1}
+.mo-title{font-size:16px;font-weight:900}
+.mo-close{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:5px 10px;color:var(--t2);font-size:15px;cursor:pointer;transition:.2s}
+.mo-close:hover{border-color:var(--red);color:var(--red)}
+.mo-body{padding:18px}
+.mo-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end}
+
+/* ===== TOAST ===== */
+.toast-wrap{position:fixed;bottom:76px;right:14px;display:flex;flex-direction:column;gap:7px;z-index:9000}
+body.ur .toast-wrap{right:auto;left:14px}
+.toast{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:var(--r2);padding:11px 14px;min-width:240px;max-width:320px;display:flex;align-items:center;gap:9px;animation:slideInR .3s,fadeOutR .3s 2.6s forwards;box-shadow:var(--sh);font-weight:700;font-size:13px}
+.toast.err{border-left-color:var(--red)}.toast.warn{border-left-color:var(--yellow)}
+@keyframes slideInR{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOutR{from{opacity:1}to{opacity:0;transform:translateX(30px)}}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.c-title{font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.9px;margin-bottom:12px}
+body.ur .c-title{text-transform:none;letter-spacing:0;font-size:14px}
+
+/* ===== DASHBOARD ===== */
+.dash-grid{display:grid;grid-template-columns:1fr;gap:13px}
+@media(min-width:900px){.dash-grid{grid-template-columns:1fr 340px}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:13px}
+.chart-card .ct{font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.9px;margin-bottom:14px}
+body.ur .chart-card .ct{text-transform:none;letter-spacing:0;font-size:14px}
+.ls-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(30,45,71,.4)}
+.ls-item:last-child{border-bottom:none}
+.ls-name{flex:1;font-weight:700;font-size:13px}
+.ls-qty{font-size:12px;color:var(--red);font-weight:800}
+.pnd-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(30,45,71,.4)}
+.pnd-item:last-child{border-bottom:none}
+.pnd-av{width:34px;height:34px;border-radius:50%;background:var(--accG);border:1px solid rgba(0,229,176,.25);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--acc);flex-shrink:0}
+.pnd-name{font-weight:700;font-size:13px}
+.pnd-ph{font-size:11px;color:var(--t2)}
+.pnd-amt{margin-left:auto;font-weight:900;color:var(--red)}
+body.ur .pnd-amt{margin-left:0;margin-right:auto}
+
+/* ===== BILLING ===== */
+.bill-layout{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.bill-layout{grid-template-columns:1fr 360px;height:calc(100vh - 130px)}}
+.bill-left{display:flex;flex-direction:column;gap:11px;overflow:hidden}
+.bill-right{background:var(--card);border:1px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;min-height:420px}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;max-height:260px;overflow-y:auto;padding:4px}
+.pc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:9px;cursor:pointer;transition:.2s;text-align:center}
+.pc:hover{border-color:var(--acc);background:var(--accG);transform:scale(1.03)}
+.pc.oos{opacity:.35;cursor:not-allowed}
+.pc-icon{font-size:22px;margin-bottom:3px}
+.pc-name{font-size:11px;font-weight:800;line-height:1.3;margin-bottom:3px}
+.pc-price{font-size:12px;font-weight:900;color:var(--acc)}
+.pc-stk{font-size:10px;color:var(--t3)}
+.cart-hd{padding:14px;border-bottom:1px solid var(--border)}
+.cart-hd h3{font-size:15px;font-weight:900}
+.cart-hd .bn{font-size:11px;color:var(--t2);font-weight:700;margin-top:1px}
+.cart-body{flex:1;overflow-y:auto;padding:8px}
+.ci{display:flex;align-items:center;gap:7px;padding:9px;background:var(--bg2);border-radius:var(--r2);margin-bottom:5px;border:1px solid rgba(30,45,71,.4);animation:fadeUp .15s}
+.ci-name{flex:1;font-size:12px;font-weight:800}
+.ci-pr{font-size:10px;color:var(--t2)}
+.qty-wrap{display:flex;align-items:center;gap:3px}
+.qb{width:24px;height:24px;border-radius:6px;background:var(--card);border:1px solid var(--border);color:var(--t1);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.qb:hover{border-color:var(--acc);color:var(--acc)}
+.qi{width:38px;text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:3px;color:var(--t1);font-size:12px;font-weight:800}
+.ci-tot{font-size:12px;font-weight:900;color:var(--acc);min-width:46px;text-align:right}
+.ci-rm{color:var(--red);cursor:pointer;font-size:15px;padding:1px 5px;line-height:1}
+.ci-rm:hover{background:rgba(255,71,87,.1);border-radius:4px}
+.cart-sum{padding:12px;border-top:1px solid var(--border);background:var(--bg2)}
+.sr{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.sr.total{font-size:17px;font-weight:900;color:var(--acc);border-top:1px solid var(--border);margin-top:4px;padding-top:9px}
+.sr.profit{color:var(--green);font-weight:700}
+.cart-act{padding:11px;display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--border)}
+.pt-row{display:flex;gap:6px}
+.pt-btn{flex:1;padding:7px;border-radius:var(--r2);background:var(--card);border:1px solid var(--border);color:var(--t2);font-size:11px;font-weight:800;cursor:pointer;transition:.2s;text-align:center}
+.pt-btn.active{background:var(--accG);border-color:var(--acc);color:var(--acc)}
+
+/* ===== HISTORY ===== */
+.hist-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(30,45,71,.4);font-size:12px}
+.hist-item:last-child{border-bottom:none}
+.hist-dt{color:var(--t3);font-weight:700;min-width:65px}
+.hist-desc{flex:1}
+.hist-amt{font-weight:900}
+.hist-amt.db{color:var(--red)}.hist-amt.cr{color:var(--green)}
+
+/* ===== SETTINGS ===== */
+.set-grid{display:grid;grid-template-columns:1fr;gap:13px}
+@media(min-width:700px){.set-grid{grid-template-columns:1fr 1fr}}
+.set-sec{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.set-title{font-size:14px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+/* ===== REPORT TABS ===== */
+.rtabs{display:flex;gap:6px;margin-bottom:14px;background:var(--card);padding:5px;border-radius:var(--r);border:1px solid var(--border);width:fit-content}
+.rtab{padding:7px 18px;border-radius:var(--r2);font-size:13px;font-weight:800;cursor:pointer;color:var(--t2);transition:.2s}
+.rtab.active{background:var(--acc);color:#000}
+
+/* ===== EMPTY STATE ===== */
+.empty{text-align:center;padding:50px 20px;color:var(--t2)}
+.empty .ei{font-size:56px;margin-bottom:12px;opacity:.4}
+.empty .et{font-size:16px;font-weight:800;color:var(--t1);margin-bottom:6px}
+
+/* ===== PRINT ===== */
+@media print{
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{position:fixed;left:0;top:0;width:80mm;background:#fff;color:#000;font-family:'Courier New',monospace;font-size:11px;padding:6mm}
+}
+
+@media(max-width:899px){.topbar .tb-menu{display:flex}}
+@media(min-width:900px){
+  .bottomnav{display:none}
+  .topbar .tb-menu{display:none}
+  .page-wrap{padding-bottom:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="ld-logo">🏪</div>
+  <div class="ld-title">BizManager Pro</div>
+  <div class="ld-bar"></div>
+  <div class="ld-sub" id="ld-msg">ڈیٹا لوڈ ہو رہا ہے...</div>
+</div>
+
+<div id="app" style="display:none;flex-direction:column;min-height:100vh">
+
+  <div class="drawer-overlay" id="dr-ov" onclick="closeDrawer()"></div>
+
+  <!-- DRAWER -->
+  <div class="drawer" id="drawer">
+    <div class="dr-logo">
+      <div class="dl-icon">🏪</div>
+      <div><div class="dl-txt">BizManager</div><div class="dl-sub">Pro Edition</div></div>
+    </div>
+    <div class="dr-biz">
+      <button class="biz-btn" onclick="toggleBizDrop()">
+        <span class="bb-icon" id="dr-biz-icon">🏪</span>
+        <div style="flex:1">
+          <div class="bb-name" id="dr-biz-name">...</div>
+          <div class="bb-type" id="dr-biz-type"></div>
+        </div>
+        <span style="color:var(--t3);font-size:11px">▼</span>
+      </button>
+      <div class="biz-drop" id="biz-drop"></div>
+    </div>
+    <nav class="dr-nav">
+      <div class="dn-sec" data-t="nav_main">مین</div>
+      <div class="dn-item active" data-page="dashboard" onclick="go('dashboard')"><span class="di-icon">📊</span><span data-t="nav_dashboard">ڈیش بورڈ</span></div>
+      <div class="dn-item" data-page="billing" onclick="go('billing')"><span class="di-icon">🧾</span><span data-t="nav_billing">بلنگ</span></div>
+      <div class="dn-sec" data-t="nav_inventory">اسٹاک</div>
+      <div class="dn-item" data-page="products" onclick="go('products')"><span class="di-icon">📦</span><span data-t="nav_products">پروڈکٹ</span></div>
+      <div class="dn-item" data-page="purchases" onclick="go('purchases')"><span class="di-icon">🛒</span><span data-t="nav_purchases">خریداری</span></div>
+      <div class="dn-sec" data-t="nav_people">لوگ</div>
+      <div class="dn-item" data-page="customers" onclick="go('customers')"><span class="di-icon">👥</span><span data-t="nav_customers">گاہک</span></div>
+      <div class="dn-item" data-page="suppliers" onclick="go('suppliers')"><span class="di-icon">🚚</span><span data-t="nav_suppliers">سپلائر</span></div>
+      <div class="dn-sec" data-t="nav_analytics">تجزیہ</div>
+      <div class="dn-item" data-page="reports" onclick="go('reports')"><span class="di-icon">📈</span><span data-t="nav_reports">رپورٹ</span></div>
+      <div class="dn-sec" data-t="nav_system">سسٹم</div>
+      <div class="dn-item" data-page="settings" onclick="go('settings')"><span class="di-icon">⚙️</span><span data-t="nav_settings">سیٹنگ</span></div>
+    </nav>
+    <div class="dr-foot">
+      <button onclick="exportData()" data-t="btn_backup">💾 بیک اپ</button>
+      <button onclick="exportCSV()" data-t="btn_csv">📊 CSV</button>
+      <button onclick="importFile()" data-t="btn_restore">📤 ریسٹور</button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="tb-menu" onclick="openDrawer()">☰</button>
+    <div class="tb-title" id="tb-title">📊 <span data-t="nav_dashboard">ڈیش بورڈ</span></div>
+    <div class="tb-actions">
+      <select class="lang-sel" onchange="setLang(this.value)" id="lang-sel">
+        <option value="en">🇬🇧 EN</option>
+        <option value="ur">🇵🇰 اردو</option>
+      </select>
+      <button class="tb-btn ac" onclick="go('billing')">➕ <span data-t="btn_new_bill">نیا بل</span></button>
+    </div>
+  </header>
+
+  <!-- PAGES -->
+  <div class="page-wrap">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="pg-dashboard">
+      <div class="stats">
+        <div class="sc tl"><div class="sc-icon">💰</div><div class="sc-lbl" data-t="lbl_today_sales">آج کی فروخت</div><div class="sc-val" id="s-ts">0</div></div>
+        <div class="sc gr"><div class="sc-icon">📈</div><div class="sc-lbl" data-t="lbl_today_profit">آج کا منافع</div><div class="sc-val" id="s-tp">0</div></div>
+        <div class="sc bl"><div class="sc-icon">🧾</div><div class="sc-lbl" data-t="lbl_orders">آرڈر</div><div class="sc-val" id="s-to">0</div></div>
+        <div class="sc ye"><div class="sc-icon">📊</div><div class="sc-lbl" data-t="lbl_monthly_sales">ماہانہ فروخت</div><div class="sc-val" id="s-ms">0</div></div>
+        <div class="sc re"><div class="sc-icon">⚠️</div><div class="sc-lbl" data-t="lbl_low_stock">کم اسٹاک</div><div class="sc-val" id="s-ls">0</div></div>
+        <div class="sc pu"><div class="sc-icon">💳</div><div class="sc-lbl" data-t="lbl_pending">باقی ادائیگی</div><div class="sc-val" id="s-pp">0</div></div>
+      </div>
+      <div class="dash-grid">
+        <div>
+          <div class="chart-card"><div class="ct" data-t="chart_sales">📊 فروخت – آخری ۷ دن</div><canvas id="ch-sales" height="200"></canvas></div>
+          <div class="chart-card"><div class="ct" data-t="chart_profit">📉 منافع گراف</div><canvas id="ch-profit" height="180"></canvas></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:13px">
+            <div class="c-title" data-t="lbl_low_stock_items">⚠️ کم اسٹاک اشیاء</div>
+            <div id="ls-list"></div>
+            <button class="btn btn-s btn-sm" style="margin-top:10px;width:100%" onclick="go('products')" data-t="btn_view_products">پروڈکٹ دیکھیں ←</button>
+          </div>
+          <div class="card">
+            <div class="c-title" data-t="lbl_pending_payments">💳 باقی ادائیگیاں</div>
+            <div id="pnd-list"></div>
+            <button class="btn btn-s btn-sm" style="margin-top:10px;width:100%" onclick="go('customers')" data-t="btn_view_customers">گاہک دیکھیں ←</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="pg-products">
+      <div class="ph">
+        <div class="ph-title" data-t="page_products">📦 پروڈکٹ</div>
+        <div class="ph-actions">
+          <div class="srch"><span class="si">🔍</span><input id="prod-srch" placeholder="" oninput="srchProd(this.value)"></div>
+          <button class="btn btn-p" onclick="openProdModal()">➕ <span data-t="btn_add">شامل کریں</span></button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th data-t="th_product">پروڈکٹ</th>
+            <th data-t="th_category">قسم</th>
+            <th data-t="th_cost">خرید قیمت</th>
+            <th data-t="th_sale">فروخت قیمت</th>
+            <th data-t="th_stock">اسٹاک</th>
+            <th data-t="th_supplier">سپلائر</th>
+            <th data-t="th_margin">منافع</th>
+            <th data-t="th_actions">عمل</th>
+          </tr></thead>
+          <tbody id="prod-tb"></tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="pg-billing">
+      <div class="bill-layout">
+        <div class="bill-left">
+          <div class="card">
+            <div style="font-size:14px;font-weight:900;margin-bottom:10px" data-t="lbl_select_product">🛍️ پروڈکٹ منتخب کریں</div>
+            <input class="fc" id="bill-srch" style="margin-bottom:10px" oninput="srchBill(this.value)">
+            <div class="prod-grid" id="bill-grid"></div>
+          </div>
+          <div class="card">
+            <div style="font-size:13px;font-weight:900;margin-bottom:10px" data-t="lbl_payment">💳 ادائیگی</div>
+            <div class="pt-row" style="margin-bottom:10px">
+              <button class="pt-btn active" data-pt="cash" onclick="setPay('cash')" data-t="btn_cash">💵 نقد</button>
+              <button class="pt-btn" data-pt="udhar" onclick="setPay('udhar')" data-t="btn_udhar">📝 اُدھار</button>
+              <button class="pt-btn" data-pt="online" onclick="setPay('online')" data-t="btn_online">📱 آن لائن</button>
+            </div>
+            <div id="cust-row" style="display:none;margin-bottom:10px">
+              <label class="fl" data-t="lbl_customer">گاہک</label>
+              <select class="fc" id="bill-cust"></select>
+            </div>
+            <div class="fr">
+              <div class="fg"><label class="fl" data-t="lbl_discount">رعایت</label><input class="fc" id="bill-disc" type="number" placeholder="0" min="0" oninput="updateCart()"></div>
+              <div class="fg"><label class="fl" data-t="lbl_wa_num">واٹس ایپ نمبر</label><input class="fc" id="bill-wa" placeholder="923001234567"></div>
+            </div>
+          </div>
+        </div>
+        <div class="bill-right">
+          <div class="cart-hd">
+            <h3 data-t="lbl_current_bill">🧾 موجودہ بل</h3>
+            <div class="bn" id="bill-no-disp">#1001</div>
+          </div>
+          <div class="cart-body" id="cart-body"></div>
+          <div class="cart-sum">
+            <div class="sr"><span style="color:var(--t2)" data-t="lbl_items">اشیاء:</span><span id="c-cnt">0</span></div>
+            <div class="sr"><span style="color:var(--t2)" data-t="lbl_subtotal">ذیلی کل:</span><span id="c-sub">0</span></div>
+            <div class="sr profit"><span data-t="lbl_profit">منافع:</span><span id="c-prof">0</span></div>
+            <div class="sr total"><span data-t="lbl_total">کُل رقم:</span><span id="c-tot">0</span></div>
+          </div>
+          <div class="cart-act">
+            <button class="btn btn-p btn-full btn-lg" onclick="saveBill()" data-t="btn_save_bill">💾 بل محفوظ کریں</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+              <button class="btn btn-s" onclick="printBill()" data-t="btn_print">🖨️ پرنٹ</button>
+              <button class="btn btn-w" onclick="waBill()" data-t="btn_whatsapp">💬 واٹس ایپ</button>
+            </div>
+            <button class="btn btn-sm" onclick="clearCart()" style="background:rgba(255,71,87,.08);color:var(--red);border:1px solid var(--red);width:100%;justify-content:center" data-t="btn_clear_cart">🗑️ کارٹ خالی کریں</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="pg-customers">
+      <div class="ph">
+        <div class="ph-title" data-t="page_customers">👥 گاہک</div>
+        <div class="ph-actions">
+          <div class="srch"><span class="si">🔍</span><input id="cust-srch" oninput="srchCust(this.value)"></div>
+          <button class="btn btn-p" onclick="openCustModal()">➕ <span data-t="btn_add">شامل کریں</span></button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th data-t="th_customer">گاہک</th>
+            <th data-t="th_phone">فون</th>
+            <th data-t="th_address">پتہ</th>
+            <th data-t="th_balance">بقایا</th>
+            <th data-t="th_status">حالت</th>
+            <th data-t="th_actions">عمل</th>
+          </tr></thead>
+          <tbody id="cust-tb"></tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div class="page" id="pg-suppliers">
+      <div class="ph">
+        <div class="ph-title" data-t="page_suppliers">🚚 سپلائر</div>
+        <div class="ph-actions">
+          <div class="srch"><span class="si">🔍</span><input id="supp-srch" oninput="srchSupp(this.value)"></div>
+          <button class="btn btn-p" onclick="openSuppModal()">➕ <span data-t="btn_add">شامل کریں</span></button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th data-t="th_name">نام</th>
+            <th data-t="th_phone">فون</th>
+            <th data-t="th_products">پروڈکٹ</th>
+            <th data-t="th_city">شہر</th>
+            <th data-t="th_actions">عمل</th>
+          </tr></thead>
+          <tbody id="supp-tb"></tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <!-- PURCHASES -->
+    <div class="page" id="pg-purchases">
+      <div class="ph"><div class="ph-title" data-t="page_purchases">🛒 خریداری</div></div>
+      <div class="card" style="margin-bottom:13px">
+        <div style="font-size:14px;font-weight:900;margin-bottom:13px" data-t="lbl_add_purchase">➕ نئی خریداری شامل کریں</div>
+        <div class="fr">
+          <div class="fg"><label class="fl" data-t="lbl_supplier">سپلائر</label><select class="fc" id="pur-sup"></select></div>
+          <div class="fg"><label class="fl" data-t="lbl_product">پروڈکٹ</label><select class="fc" id="pur-prod"></select></div>
+        </div>
+        <div class="fr3">
+          <div class="fg"><label class="fl" data-t="lbl_quantity">تعداد</label><input class="fc" id="pur-qty" type="number" min="1" placeholder="0"></div>
+          <div class="fg"><label class="fl" data-t="lbl_unit_price">فی یونٹ قیمت</label><input class="fc" id="pur-price" type="number" min="0" placeholder="0"></div>
+          <div class="fg"><label class="fl" data-t="lbl_date">تاریخ</label><input class="fc" id="pur-date" type="date"></div>
+        </div>
+        <button class="btn btn-p" onclick="savePurch()" data-t="btn_save_purchase">💾 محفوظ کریں اور اسٹاک اپڈیٹ کریں</button>
+      </div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th data-t="th_date">تاریخ</th>
+            <th data-t="th_supplier">سپلائر</th>
+            <th data-t="th_product">پروڈکٹ</th>
+            <th data-t="th_qty">تعداد</th>
+            <th data-t="th_unit_price">فی یونٹ</th>
+            <th data-t="th_total_cost">کُل لاگت</th>
+          </tr></thead>
+          <tbody id="purch-tb"></tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="pg-reports">
+      <div class="ph">
+        <div class="ph-title" data-t="page_reports">📈 رپورٹ</div>
+        <button class="btn btn-s" onclick="exportCSV()" data-t="btn_export_csv">📥 CSV برآمد</button>
+      </div>
+      <div class="rtabs">
+        <div class="rtab active" data-rt="daily" onclick="showReport('daily')" data-t="tab_daily">📅 یومیہ</div>
+        <div class="rtab" data-rt="monthly" onclick="showReport('monthly')" data-t="tab_monthly">📆 ماہانہ</div>
+      </div>
+      <div class="stats" style="margin-bottom:14px">
+        <div class="sc tl"><div class="sc-icon">💰</div><div class="sc-lbl" id="rl1">کُل فروخت</div><div class="sc-val" id="rv1">0</div></div>
+        <div class="sc gr"><div class="sc-icon">📈</div><div class="sc-lbl" id="rl2">کُل منافع</div><div class="sc-val" id="rv2">0</div></div>
+        <div class="sc ye"><div class="sc-icon">🏆</div><div class="sc-lbl" id="rl3">فروخت شدہ اشیاء</div><div class="sc-val" id="rv3" style="font-size:15px">0</div></div>
+      </div>
+      <div class="chart-card"><div class="ct" data-t="chart_report">📊 فروخت اور منافع</div><canvas id="ch-rep" height="260"></canvas></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="pg-settings">
+      <div class="ph">
+        <div class="ph-title" data-t="page_settings">⚙️ سیٹنگ</div>
+        <button class="btn btn-p" onclick="saveSettings()" data-t="btn_save">💾 محفوظ کریں</button>
+      </div>
+      <div class="set-grid">
+        <div class="set-sec">
+          <div class="set-title" data-t="sec_shop_settings">🏪 دکان کی سیٹنگ</div>
+          <div class="fg"><label class="fl" data-t="lbl_shop_name">دکان کا نام</label><input class="fc" id="set-sn" placeholder="میری دکان"></div>
+          <div class="fg"><label class="fl" data-t="lbl_language">زبان</label>
+            <select class="fc" id="set-lang" onchange="setLang(this.value)">
+              <option value="en">🇬🇧 English</option>
+              <option value="ur">🇵🇰 اردو</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl" data-t="lbl_currency">کرنسی</label>
+            <select class="fc" id="set-cur">
+              <option value="PKR">🇵🇰 PKR – پاکستانی روپیہ</option>
+              <option value="USD">🇺🇸 USD – امریکی ڈالر</option>
+              <option value="EUR">🇪🇺 EUR – یورو</option>
+              <option value="GBP">🇬🇧 GBP – برطانوی پاؤنڈ</option>
+              <option value="AED">🇦🇪 AED – درہم</option>
+              <option value="SAR">🇸🇦 SAR – سعودی ریال</option>
+              <option value="INR">🇮🇳 INR – بھارتی روپیہ</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl" data-t="lbl_low_stock_alert">کم اسٹاک الرٹ (تعداد)</label><input class="fc" id="set-ls" type="number" placeholder="10"></div>
+          <div class="fg"><label class="fl" data-t="lbl_printer">پرنٹر سائز</label>
+            <select class="fc" id="set-pr">
+              <option value="58mm">58mm</option>
+              <option value="80mm">80mm</option>
+            </select>
+          </div>
+        </div>
+        <div class="set-sec">
+          <div class="set-title" data-t="sec_businesses">🏢 میرے کاروبار</div>
+          <div id="biz-list"></div>
+          <button class="btn btn-p btn-full" style="margin-top:11px" onclick="openBizModal()" data-t="btn_add_business">➕ نیا کاروبار شامل کریں</button>
+        </div>
+        <div class="set-sec">
+          <div class="set-title" data-t="sec_backup">💾 بیک اپ اور ریسٹور</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <button class="btn btn-s btn-full" onclick="exportData()" data-t="btn_export_json">📥 مکمل بیک اپ (JSON)</button>
+            <button class="btn btn-s btn-full" onclick="exportCSV()" data-t="btn_export_csv_full">📊 سیلز CSV برآمد</button>
+            <button class="btn btn-s btn-full" onclick="importFile()" data-t="btn_restore_full">📤 بیک اپ سے ریسٹور کریں</button>
+          </div>
+          <div style="margin-top:13px;padding:11px;background:var(--bg2);border-radius:8px;font-size:12px;color:var(--t3)" data-t="txt_backup_note">
+            💡 ڈیٹا باقاعدگی سے بیک اپ کریں۔ تمام ڈیٹا آپ کے فون/براؤزر میں محفوظ ہے۔
+          </div>
+        </div>
+        <div class="set-sec">
+          <div class="set-title" data-t="sec_app">📲 ایپ انسٹال</div>
+          <p style="font-size:13px;color:var(--t2);margin-bottom:12px" data-t="txt_install_desc">اپنے فون پر BizManager ایپ انسٹال کریں۔</p>
+          <button class="btn btn-p btn-full" onclick="installApp()" data-t="btn_install">📲 موبائل ایپ انسٹال کریں</button>
+          <div style="margin-top:12px;font-size:12px;color:var(--t3);line-height:2" data-t="txt_install_hint">
+            iOS: Share → Add to Home Screen<br>Android: Menu → Add to Home Screen
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-wrap -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottomnav">
+    <div class="bn-item active" data-p="dashboard" onclick="go('dashboard')">
+      <div class="bn-icon">📊</div><span data-t="nav_dashboard">ڈیش بورڈ</span>
+    </div>
+    <div class="bn-item" data-p="billing" onclick="go('billing')">
+      <div class="bn-icon">🧾</div><span data-t="nav_billing">بلنگ</span>
+    </div>
+    <div class="bn-item" data-p="products" onclick="go('products')">
+      <div class="bn-icon">📦</div><span data-t="nav_products">پروڈکٹ</span>
+      <div class="bn-badge" id="ls-badge">0</div>
+    </div>
+    <div class="bn-item" data-p="customers" onclick="go('customers')">
+      <div class="bn-icon">👥</div><span data-t="nav_customers">گاہک</span>
+    </div>
+    <div class="bn-item" data-p="reports" onclick="go('reports')">
+      <div class="bn-icon">📈</div><span data-t="nav_reports">رپورٹ</span>
+    </div>
+  </nav>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<div id="print-area" style="display:none"></div>
+
+<!-- MODALS -->
+
+<!-- Product Modal -->
+<div class="mo hidden" id="mo-prod">
+  <div class="mo-box">
+    <div class="mo-hd"><div class="mo-title" id="mp-title" data-t="modal_add_product">پروڈکٹ شامل کریں</div><button class="mo-close" onclick="cm('mo-prod')">✕</button></div>
+    <div class="mo-body">
+      <div class="fr">
+        <div class="fg"><label class="fl" data-t="lbl_product_name">پروڈکٹ کا نام *</label><input class="fc" id="p-nm" placeholder="مثلاً چاول 1کلو"></div>
+        <div class="fg"><label class="fl" data-t="lbl_category">قسم</label><input class="fc" id="p-cat" list="cats" placeholder="مثلاً اناج">
+          <datalist id="cats"><option value="Grains"><option value="Drinks"><option value="Oil"><option value="Dairy"><option value="Snacks"><option value="Spices"><option value="Medicine"><option value="Household"></datalist></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl" data-t="lbl_cost_price">خرید قیمت *</label><input class="fc" id="p-cp" type="number" min="0" step=".01" placeholder="0"></div>
+        <div class="fg"><label class="fl" data-t="lbl_sale_price">فروخت قیمت *</label><input class="fc" id="p-sp" type="number" min="0" step=".01" placeholder="0"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl" data-t="lbl_stock_qty">اسٹاک تعداد</label><input class="fc" id="p-stk" type="number" min="0" placeholder="0"></div>
+        <div class="fg"><label class="fl" data-t="lbl_supplier">سپلائر</label><input class="fc" id="p-sup" placeholder="سپلائر کا نام"></div>
+      </div>
+      <div class="fg"><label class="fl" data-t="lbl_barcode">بارکوڈ (اختیاری)</label><input class="fc" id="p-bc" placeholder="اسکین یا ٹائپ کریں"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-s" onclick="cm('mo-prod')" data-t="btn_cancel">منسوخ</button>
+      <button class="btn btn-p" onclick="saveProd()" data-t="btn_save">💾 محفوظ کریں</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="mo hidden" id="mo-cust">
+  <div class="mo-box">
+    <div class="mo-hd"><div class="mo-title" id="mc-title" data-t="modal_add_customer">گاہک شامل کریں</div><button class="mo-close" onclick="cm('mo-cust')">✕</button></div>
+    <div class="mo-body">
+      <div class="fg"><label class="fl" data-t="lbl_customer_name">گاہک کا نام *</label><input class="fc" id="c-nm" placeholder="پورا نام"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl" data-t="lbl_phone">فون نمبر</label><input class="fc" id="c-ph" type="tel" placeholder="0300-0000000"></div>
+        <div class="fg"><label class="fl" data-t="lbl_opening_balance">ابتدائی بقایا</label><input class="fc" id="c-bal" type="number" min="0" value="0" placeholder="0"></div>
+      </div>
+      <div class="fg"><label class="fl" data-t="lbl_address">پتہ</label><input class="fc" id="c-addr" placeholder="گلی/علاقہ"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-s" onclick="cm('mo-cust')" data-t="btn_cancel">منسوخ</button>
+      <button class="btn btn-p" onclick="saveCust()" data-t="btn_save">💾 محفوظ کریں</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="mo hidden" id="mo-pay">
+  <div class="mo-box">
+    <div class="mo-hd"><div class="mo-title" id="mpay-title" data-t="modal_payment">ادائیگی درج کریں</div><button class="mo-close" onclick="cm('mo-pay')">✕</button></div>
+    <div class="mo-body">
+      <div style="background:var(--bg2);border-radius:8px;padding:13px;margin-bottom:14px">
+        <div style="font-size:11px;color:var(--t2);margin-bottom:3px" data-t="lbl_outstanding">بقایا رقم</div>
+        <div style="font-size:22px;font-weight:900;color:var(--red)" id="pay-bal">0</div>
+      </div>
+      <div class="fg"><label class="fl" data-t="lbl_payment_amount">ادائیگی رقم *</label><input class="fc" id="pay-amt" type="number" min="1" placeholder="رقم درج کریں"></div>
+      <div class="fg"><label class="fl" data-t="lbl_note">نوٹ</label><input class="fc" id="pay-note" placeholder="مثلاً نقد ادائیگی"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-s" onclick="cm('mo-pay')" data-t="btn_cancel">منسوخ</button>
+      <button class="btn btn-g" onclick="savePayment()" data-t="btn_record_payment">✅ ادائیگی درج کریں</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="mo hidden" id="mo-hist">
+  <div class="mo-box" style="max-width:580px">
+    <div class="mo-hd"><div class="mo-title" id="mh-title" data-t="modal_history">گاہک کی تاریخ</div><button class="mo-close" onclick="cm('mo-hist')">✕</button></div>
+    <div class="mo-body">
+      <div style="background:var(--bg2);border-radius:8px;padding:11px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;color:var(--t2)" data-t="lbl_current_balance">موجودہ بقایا</span>
+        <span style="font-size:20px;font-weight:900;color:var(--red)" id="hist-bal">0</span>
+      </div>
+      <div id="hist-list"></div>
+    </div>
+    <div class="mo-foot"><button class="btn btn-s" onclick="cm('mo-hist')" data-t="btn_close">بند کریں</button></div>
+  </div>
+</div>
+
+<!-- Supplier Modal -->
+<div class="mo hidden" id="mo-supp">
+  <div class="mo-box">
+    <div class="mo-hd"><div class="mo-title" id="ms-title" data-t="modal_add_supplier">سپلائر شامل کریں</div><button class="mo-close" onclick="cm('mo-supp')">✕</button></div>
+    <div class="mo-body">
+      <div class="fg"><label class="fl" data-t="lbl_supplier_name">سپلائر کا نام *</label><input class="fc" id="s-nm" placeholder="نام"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl" data-t="lbl_phone">فون</label><input class="fc" id="s-ph" type="tel" placeholder="0300-0000000"></div>
+        <div class="fg"><label class="fl" data-t="lbl_city">شہر</label><input class="fc" id="s-ct" placeholder="شہر"></div>
+      </div>
+      <div class="fg"><label class="fl" data-t="lbl_products_supplied">فراہم کردہ پروڈکٹ</label><input class="fc" id="s-pr" placeholder="مثلاً چاول، چینی"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-s" onclick="cm('mo-supp')" data-t="btn_cancel">منسوخ</button>
+      <button class="btn btn-p" onclick="saveSupp()" data-t="btn_save">💾 محفوظ کریں</button>
+    </div>
+  </div>
+</div>
+
+<!-- Business Modal -->
+<div class="mo hidden" id="mo-biz">
+  <div class="mo-box">
+    <div class="mo-hd"><div class="mo-title" id="mb-title" data-t="modal_add_business">کاروبار شامل کریں</div><button class="mo-close" onclick="cm('mo-biz')">✕</button></div>
+    <div class="mo-body">
+      <div class="fg"><label class="fl" data-t="lbl_business_name">کاروبار کا نام *</label><input class="fc" id="b-nm" placeholder="مثلاً احمد جنرل اسٹور"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl" data-t="lbl_business_type">قسم</label>
+          <select class="fc" id="b-type">
+            <option value="General Store">🏪 جنرل اسٹور</option>
+            <option value="Cold Drink Shop">🥤 کولڈ ڈرنک شاپ</option>
+            <option value="Juice Shop">🍹 جوس شاپ</option>
+            <option value="Medical Store">💊 میڈیکل اسٹور</option>
+            <option value="Grocery Store">🛒 گروسری اسٹور</option>
+            <option value="Bakery">🍞 بیکری</option>
+            <option value="Restaurant">🍽️ ریستوران</option>
+            <option value="Electronics">📱 الیکٹرونکس</option>
+            <option value="Clothing">👕 کپڑے</option>
+            <option value="Other">🏬 دیگر</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl" data-t="lbl_currency">کرنسی</label>
+          <select class="fc" id="b-cur">
+            <option value="PKR">PKR</option><option value="USD">USD</option>
+            <option value="EUR">EUR</option><option value="GBP">GBP</option>
+            <option value="AED">AED</option><option value="SAR">SAR</option><option value="INR">INR</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl" data-t="lbl_address">پتہ</label><input class="fc" id="b-addr" placeholder="دکان کا پتہ"></div>
+      <div class="fg"><label class="fl" data-t="lbl_phone">فون</label><input class="fc" id="b-ph" type="tel" placeholder="0300-0000000"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-s" onclick="cm('mo-biz')" data-t="btn_cancel">منسوخ</button>
+      <button class="btn btn-p" onclick="saveBiz()" data-t="btn_save">💾 محفوظ کریں</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ====================================================
+// TRANSLATIONS
+// ====================================================
+const LANG = {
+  en: {
+    nav_main:'MAIN', nav_dashboard:'Dashboard', nav_billing:'Billing',
+    nav_inventory:'INVENTORY', nav_products:'Products', nav_purchases:'Purchases',
+    nav_people:'PEOPLE', nav_customers:'Customers', nav_suppliers:'Suppliers',
+    nav_analytics:'ANALYTICS', nav_reports:'Reports',
+    nav_system:'SYSTEM', nav_settings:'Settings',
+    btn_backup:'💾 Backup', btn_csv:'📊 CSV', btn_restore:'📤 Restore',
+    btn_new_bill:'New Bill', btn_add:'Add', btn_save:'💾 Save', btn_cancel:'Cancel',
+    btn_close:'Close', btn_record_payment:'✅ Record Payment',
+    btn_save_bill:'💾 Save Bill', btn_print:'🖨️ Print', btn_whatsapp:'💬 WhatsApp',
+    btn_clear_cart:'🗑️ Clear Cart', btn_view_products:'View Products →',
+    btn_view_customers:'View Customers →', btn_save_purchase:'💾 Save & Update Stock',
+    btn_add_business:'➕ Add Business', btn_export_json:'📥 Export Backup (JSON)',
+    btn_export_csv_full:'📊 Export Sales CSV', btn_restore_full:'📤 Restore from Backup',
+    btn_install:'📲 Install as Mobile App', btn_export_csv:'📥 Export CSV',
+    btn_cash:'💵 Cash', btn_udhar:'📝 Udhar', btn_online:'📱 Online',
+    lbl_today_sales:'Today Sales', lbl_today_profit:'Today Profit', lbl_orders:'Orders',
+    lbl_monthly_sales:'Monthly Sales', lbl_low_stock:'Low Stock', lbl_pending:'Pending',
+    lbl_low_stock_items:'⚠️ Low Stock Products', lbl_pending_payments:'💳 Pending Payments',
+    lbl_select_product:'🛍️ Select Product', lbl_payment:'💳 Payment',
+    lbl_customer:'Customer', lbl_discount:'Discount', lbl_wa_num:'WhatsApp #',
+    lbl_current_bill:'🧾 Current Bill', lbl_items:'Items:', lbl_subtotal:'Subtotal:',
+    lbl_profit:'Profit:', lbl_total:'TOTAL:', lbl_add_purchase:'➕ Add Purchase',
+    lbl_supplier:'Supplier', lbl_product:'Product', lbl_quantity:'Quantity',
+    lbl_unit_price:'Unit Price', lbl_date:'Date', lbl_current_balance:'Current Balance',
+    lbl_outstanding:'Outstanding Balance', lbl_payment_amount:'Amount *', lbl_note:'Note',
+    lbl_product_name:'Product Name *', lbl_category:'Category',
+    lbl_cost_price:'Cost Price *', lbl_sale_price:'Sale Price *',
+    lbl_stock_qty:'Stock Qty', lbl_barcode:'Barcode (optional)',
+    lbl_customer_name:'Customer Name *', lbl_phone:'Phone',
+    lbl_opening_balance:'Opening Balance', lbl_address:'Address',
+    lbl_supplier_name:'Supplier Name *', lbl_city:'City',
+    lbl_products_supplied:'Products Supplied', lbl_business_name:'Business Name *',
+    lbl_business_type:'Type', lbl_shop_name:'Shop Name', lbl_language:'Language',
+    lbl_currency:'Currency', lbl_low_stock_alert:'Low Stock Alert (qty)',
+    lbl_printer:'Printer Size',
+    page_products:'📦 Products', page_customers:'👥 Customers',
+    page_suppliers:'🚚 Suppliers', page_purchases:'🛒 Purchases',
+    page_reports:'📈 Reports', page_settings:'⚙️ Settings',
+    chart_sales:'📊 Sales – Last 7 Days', chart_profit:'📉 Profit Trend',
+    chart_report:'📊 Sales & Profit', tab_daily:'📅 Daily', tab_monthly:'📆 Monthly',
+    sec_shop_settings:'🏪 Shop Settings', sec_businesses:'🏢 My Businesses',
+    sec_backup:'💾 Backup & Restore', sec_app:'📲 Install App',
+    modal_add_product:'Add Product', modal_add_customer:'Add Customer',
+    modal_payment:'Record Payment', modal_history:'Customer History',
+    modal_add_supplier:'Add Supplier', modal_add_business:'Add Business',
+    th_product:'Product', th_category:'Category', th_cost:'Cost',
+    th_sale:'Sale Price', th_stock:'Stock', th_supplier:'Supplier',
+    th_margin:'Margin', th_actions:'Actions', th_customer:'Customer',
+    th_phone:'Phone', th_address:'Address', th_balance:'Balance',
+    th_status:'Status', th_name:'Name', th_products:'Products',
+    th_city:'City', th_date:'Date', th_qty:'Qty', th_unit_price:'Unit Price',
+    th_total_cost:'Total Cost',
+    empty_cart:'Tap product to add', empty_no_prod:'No products found',
+    empty_no_cust:'No customers', empty_no_supp:'No suppliers',
+    empty_no_purch:'No purchases yet', empty_all_ok:'All Good!', empty_no_pending:'No Pending',
+    empty_no_hist:'No history found',
+    msg_name_req:'Name required', msg_fill_all:'Fill all fields',
+    msg_cart_empty:'Cart is empty!', msg_no_stock:'Not enough stock!',
+    msg_added:'Added!', msg_updated:'Updated!', msg_deleted:'Deleted',
+    msg_saved:'Saved!', msg_restored:'Data restored!', msg_invalid_file:'Invalid file!',
+    msg_bill_saved:'Bill saved!', msg_payment_saved:'Payment recorded!',
+    msg_purchase_saved:'Purchase saved! Stock updated.',
+    msg_settings_saved:'Settings saved!', msg_backup_done:'Backup exported!',
+    msg_csv_done:'CSV exported!', msg_biz_added:'Business added!',
+    msg_biz_switched:'Switched to', msg_installed:'App installed! 🎉',
+    msg_not_installed:'Already installed or browser not supported',
+    confirm_del_prod:'Delete this product?', confirm_del_cust:'Delete customer?',
+    confirm_del_supp:'Delete supplier?', confirm_del_biz:'Delete business? All data may be lost!',
+    each:'each', left:'left', out:'❌ Out', low:'Low',
+    udhar_lbl:'Udhar', clear_lbl:'Clear', today:'Today', bill_no:'Bill #',
+    paid:'Payment: ', thank_you:'Thank you! Come again 😊',
+    txt_backup_note:'💡 Backup your data regularly. All data stored in your browser/phone.',
+    txt_install_desc:'Install BizManager app on your phone.',
+    txt_install_hint:'iOS: Share → Add to Home Screen\nAndroid: Menu → Add to Home Screen',
+    report_total_sales:'Total Sales', report_total_profit:'Total Profit',
+    report_items:'Items Sold', report_monthly_sales:'Monthly Sales',
+    report_monthly_profit:'Monthly Profit', report_best:'Best Seller',
+    biz_type:'Business', add_biz:'➕ Add Business', edit_prod:'Edit Product',
+    no_biz:'No businesses',
+  },
+  ur: {
+    nav_main:'مین', nav_dashboard:'ڈیش بورڈ', nav_billing:'بلنگ',
+    nav_inventory:'اسٹاک', nav_products:'پروڈکٹ', nav_purchases:'خریداری',
+    nav_people:'لوگ', nav_customers:'گاہک', nav_suppliers:'سپلائر',
+    nav_analytics:'تجزیہ', nav_reports:'رپورٹ',
+    nav_system:'سسٹم', nav_settings:'سیٹنگ',
+    btn_backup:'💾 بیک اپ', btn_csv:'📊 CSV', btn_restore:'📤 ریسٹور',
+    btn_new_bill:'نیا بل', btn_add:'شامل کریں', btn_save:'💾 محفوظ کریں', btn_cancel:'منسوخ',
+    btn_close:'بند کریں', btn_record_payment:'✅ ادائیگی درج کریں',
+    btn_save_bill:'💾 بل محفوظ کریں', btn_print:'🖨️ پرنٹ', btn_whatsapp:'💬 واٹس ایپ',
+    btn_clear_cart:'🗑️ کارٹ خالی کریں', btn_view_products:'پروڈکٹ دیکھیں ←',
+    btn_view_customers:'گاہک دیکھیں ←', btn_save_purchase:'💾 محفوظ کریں اور اسٹاک اپڈیٹ کریں',
+    btn_add_business:'➕ نیا کاروبار شامل کریں', btn_export_json:'📥 مکمل بیک اپ (JSON)',
+    btn_export_csv_full:'📊 سیلز CSV برآمد', btn_restore_full:'📤 بیک اپ سے ریسٹور',
+    btn_install:'📲 موبائل ایپ انسٹال کریں', btn_export_csv:'📥 CSV برآمد',
+    btn_cash:'💵 نقد', btn_udhar:'📝 اُدھار', btn_online:'📱 آن لائن',
+    lbl_today_sales:'آج کی فروخت', lbl_today_profit:'آج کا منافع', lbl_orders:'آرڈر',
+    lbl_monthly_sales:'ماہانہ فروخت', lbl_low_stock:'کم اسٹاک', lbl_pending:'باقی ادائیگی',
+    lbl_low_stock_items:'⚠️ کم اسٹاک اشیاء', lbl_pending_payments:'💳 باقی ادائیگیاں',
+    lbl_select_product:'🛍️ پروڈکٹ منتخب کریں', lbl_payment:'💳 ادائیگی',
+    lbl_customer:'گاہک', lbl_discount:'رعایت', lbl_wa_num:'واٹس ایپ نمبر',
+    lbl_current_bill:'🧾 موجودہ بل', lbl_items:'اشیاء:', lbl_subtotal:'ذیلی کل:',
+    lbl_profit:'منافع:', lbl_total:'کُل رقم:', lbl_add_purchase:'➕ نئی خریداری شامل کریں',
+    lbl_supplier:'سپلائر', lbl_product:'پروڈکٹ', lbl_quantity:'تعداد',
+    lbl_unit_price:'فی یونٹ قیمت', lbl_date:'تاریخ', lbl_current_balance:'موجودہ بقایا',
+    lbl_outstanding:'بقایا رقم', lbl_payment_amount:'رقم *', lbl_note:'نوٹ',
+    lbl_product_name:'پروڈکٹ کا نام *', lbl_category:'قسم',
+    lbl_cost_price:'خرید قیمت *', lbl_sale_price:'فروخت قیمت *',
+    lbl_stock_qty:'اسٹاک تعداد', lbl_barcode:'بارکوڈ (اختیاری)',
+    lbl_customer_name:'گاہک کا نام *', lbl_phone:'فون نمبر',
+    lbl_opening_balance:'ابتدائی بقایا', lbl_address:'پتہ',
+    lbl_supplier_name:'سپلائر کا نام *', lbl_city:'شہر',
+    lbl_products_supplied:'فراہم کردہ پروڈکٹ', lbl_business_name:'کاروبار کا نام *',
+    lbl_business_type:'قسم', lbl_shop_name:'دکان کا نام', lbl_language:'زبان',
+    lbl_currency:'کرنسی', lbl_low_stock_alert:'کم اسٹاک الرٹ (تعداد)',
+    lbl_printer:'پرنٹر سائز',
+    page_products:'📦 پروڈکٹ', page_customers:'👥 گاہک',
+    page_suppliers:'🚚 سپلائر', page_purchases:'🛒 خریداری',
+    page_reports:'📈 رپورٹ', page_settings:'⚙️ سیٹنگ',
+    chart_sales:'📊 فروخت – آخری ۷ دن', chart_profit:'📉 منافع گراف',
+    chart_report:'📊 فروخت اور منافع', tab_daily:'📅 یومیہ', tab_monthly:'📆 ماہانہ',
+    sec_shop_settings:'🏪 دکان کی سیٹنگ', sec_businesses:'🏢 میرے کاروبار',
+    sec_backup:'💾 بیک اپ اور ریسٹور', sec_app:'📲 ایپ انسٹال',
+    modal_add_product:'پروڈکٹ شامل کریں', modal_add_customer:'گاہک شامل کریں',
+    modal_payment:'ادائیگی درج کریں', modal_history:'گاہک کی تاریخ',
+    modal_add_supplier:'سپلائر شامل کریں', modal_add_business:'کاروبار شامل کریں',
+    th_product:'پروڈکٹ', th_category:'قسم', th_cost:'خرید قیمت',
+    th_sale:'فروخت قیمت', th_stock:'اسٹاک', th_supplier:'سپلائر',
+    th_margin:'منافع', th_actions:'عمل', th_customer:'گاہک',
+    th_phone:'فون', th_address:'پتہ', th_balance:'بقایا',
+    th_status:'حالت', th_name:'نام', th_products:'پروڈکٹ',
+    th_city:'شہر', th_date:'تاریخ', th_qty:'تعداد', th_unit_price:'فی یونٹ',
+    th_total_cost:'کُل لاگت',
+    empty_cart:'پروڈکٹ ٹیپ کریں', empty_no_prod:'کوئی پروڈکٹ نہیں',
+    empty_no_cust:'کوئی گاہک نہیں', empty_no_supp:'کوئی سپلائر نہیں',
+    empty_no_purch:'ابھی تک کوئی خریداری نہیں', empty_all_ok:'سب ٹھیک ہے!', empty_no_pending:'کوئی بقایا نہیں',
+    empty_no_hist:'کوئی تاریخ نہیں',
+    msg_name_req:'نام ضروری ہے', msg_fill_all:'تمام خانے پُر کریں',
+    msg_cart_empty:'کارٹ خالی ہے!', msg_no_stock:'اتنا اسٹاک نہیں!',
+    msg_added:'شامل ہو گیا!', msg_updated:'اپڈیٹ ہو گیا!', msg_deleted:'حذف ہو گیا',
+    msg_saved:'محفوظ ہو گیا!', msg_restored:'ڈیٹا واپس آ گیا!', msg_invalid_file:'غلط فائل!',
+    msg_bill_saved:'بل محفوظ ہو گیا!', msg_payment_saved:'ادائیگی درج ہو گئی!',
+    msg_purchase_saved:'خریداری محفوظ! اسٹاک اپڈیٹ ہو گیا۔',
+    msg_settings_saved:'سیٹنگ محفوظ ہو گئی!', msg_backup_done:'بیک اپ برآمد ہو گیا!',
+    msg_csv_done:'CSV برآمد ہو گئی!', msg_biz_added:'کاروبار شامل ہو گیا!',
+    msg_biz_switched:'منتخب کیا', msg_installed:'ایپ انسٹال ہو گئی! 🎉',
+    msg_not_installed:'پہلے سے انسٹال ہے یا براؤزر سپورٹ نہیں کرتا',
+    confirm_del_prod:'یہ پروڈکٹ حذف کریں؟', confirm_del_cust:'گاہک حذف کریں؟',
+    confirm_del_supp:'سپلائر حذف کریں؟', confirm_del_biz:'کاروبار حذف کریں؟ تمام ڈیٹا ضائع ہو جائے گا!',
+    each:'فی', left:'باقی', out:'❌ ختم', low:'کم',
+    udhar_lbl:'اُدھار', clear_lbl:'صاف', today:'آج', bill_no:'بل #',
+    paid:'ادائیگی: ', thank_you:'شکریہ! دوبارہ تشریف لائیں 😊',
+    txt_backup_note:'💡 ڈیٹا باقاعدگی سے بیک اپ کریں۔ تمام ڈیٹا آپ کے فون/براؤزر میں محفوظ ہے۔',
+    txt_install_desc:'اپنے فون پر BizManager ایپ انسٹال کریں۔',
+    txt_install_hint:'iOS: Share → Add to Home Screen\nAndroid: Menu → Add to Home Screen',
+    report_total_sales:'کُل فروخت', report_total_profit:'کُل منافع',
+    report_items:'فروخت شدہ اشیاء', report_monthly_sales:'ماہانہ فروخت',
+    report_monthly_profit:'ماہانہ منافع', report_best:'سب سے زیادہ فروخت',
+    biz_type:'کاروبار', add_biz:'➕ کاروبار شامل کریں', edit_prod:'پروڈکٹ ترمیم',
+    no_biz:'کوئی کاروبار نہیں',
+  }
+};
+
+// ====================================================
+// STATE
+// ====================================================
+const S = {
+  biz:null, bizList:[], prods:[], custs:[], supps:[], sales:[],
+  cart:[], billNo:1001, lang:'en', cur:'PKR', lsThresh:10,
+  printer:'80mm', shopName:'My Shop', payType:'cash',
+  editProd:null, editCust:null, editSupp:null, editBiz:null,
+  selCust:null, report:'daily', ch1:null, ch2:null, ch3:null
+};
+
+const t = k => LANG[S.lang]?.[k] || LANG.en[k] || k;
+const fmt = n => `${S.cur} ${(parseFloat(n)||0).toLocaleString('en-PK',{minimumFractionDigits:0,maximumFractionDigits:2})}`;
+const byId = id => document.getElementById(id);
+const bizIcons = {'General Store':'🏪','Cold Drink Shop':'🥤','Juice Shop':'🍹','Medical Store':'💊','Grocery Store':'🛒','Bakery':'🍞','Restaurant':'🍽️','Electronics':'📱','Clothing':'👕','Other':'🏬'};
+
+// ====================================================
+// APPLY TRANSLATIONS — re-renders all [data-t] elements
+// ====================================================
+function applyTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    const txt = t(key);
+    if (!txt) return;
+    // Don't overwrite elements that contain child elements (buttons with icons etc.) 
+    // Only update text nodes or simple elements
+    if (el.children.length === 0) {
+      el.textContent = txt;
+    }
+  });
+  // Placeholders
+  const placeholders = {
+    'prod-srch': S.lang==='ur' ? 'تلاش کریں...' : 'Search...',
+    'bill-srch': S.lang==='ur' ? '🔍 پروڈکٹ تلاش کریں...' : '🔍 Search product...',
+    'cust-srch': S.lang==='ur' ? 'نام یا فون سے تلاش...' : 'Search by name or phone...',
+    'supp-srch': S.lang==='ur' ? 'سپلائر تلاش کریں...' : 'Search supplier...',
+  };
+  Object.entries(placeholders).forEach(([id,ph])=>{ const el=byId(id); if(el) el.placeholder=ph; });
+}
+
+function applyLang() {
+  const isUr = S.lang === 'ur';
+  document.body.classList.toggle('ur', isUr);
+  document.documentElement.lang = S.lang;
+  // Apply Noto Nastaliq font for Urdu
+  document.body.style.fontFamily = isUr ? "var(--font-ur)" : "var(--font)";
+  applyTranslations();
+  // Update page title in topbar
+  const curPage = document.querySelector('.page.active')?.id?.replace('pg-','') || 'dashboard';
+  updateTopbarTitle(curPage);
+  // Re-render current page content if needed
+  reRenderCurrentPage(curPage);
+}
+
+function updateTopbarTitle(page) {
+  const titles = {
+    dashboard: `📊 ${t('nav_dashboard')}`,
+    billing:   `🧾 ${t('nav_billing')}`,
+    products:  `📦 ${t('nav_products')}`,
+    customers: `👥 ${t('nav_customers')}`,
+    suppliers: `🚚 ${t('nav_suppliers')}`,
+    reports:   `📈 ${t('nav_reports')}`,
+    settings:  `⚙️ ${t('nav_settings')}`,
+    purchases: `🛒 ${t('nav_purchases')}`,
+  };
+  byId('tb-title').textContent = titles[page] || page;
+}
+
+function reRenderCurrentPage(page) {
+  if(page==='dashboard') loadDash();
+  else if(page==='products') renderProds(S.prods);
+  else if(page==='billing') loadBilling();
+  else if(page==='customers') renderCusts(S.custs);
+  else if(page==='suppliers') renderSupps(S.supps);
+  else if(page==='reports') showReport(S.report);
+  else if(page==='purchases') loadPurchases();
+  else if(page==='settings') loadSettings();
+}
+
+// ====================================================
+// INDEXEDDB
+// ====================================================
+let db;
+function initDB(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open('BizManagerDB',1);
+    r.onerror = ()=>rej(r.error);
+    r.onsuccess = ()=>{ db=r.result; res(db); };
+    r.onupgradeneeded = e=>{
+      const d = e.target.result;
+      const mk = (name,opts,idxs=[])=>{
+        if(d.objectStoreNames.contains(name)) return;
+        const st = d.createObjectStore(name,opts);
+        idxs.forEach(([n,k,u])=>st.createIndex(n,k,{unique:u||false}));
+      };
+      mk('businesses',{keyPath:'id',autoIncrement:true},[['name','name']]);
+      mk('products',{keyPath:'id',autoIncrement:true},[['biz','businessId'],['name','name']]);
+      mk('sales',{keyPath:'id',autoIncrement:true},[['biz','businessId'],['date','date'],['cust','customerId'],['bill','billNumber']]);
+      mk('saleItems',{keyPath:'id',autoIncrement:true},[['saleId','saleId'],['prodId','productId']]);
+      mk('customers',{keyPath:'id',autoIncrement:true},[['biz','businessId'],['name','name']]);
+      mk('suppliers',{keyPath:'id',autoIncrement:true},[['biz','businessId']]);
+      mk('purchases',{keyPath:'id',autoIncrement:true},[['biz','businessId'],['date','date']]);
+      mk('payments',{keyPath:'id',autoIncrement:true},[['cust','customerId'],['biz','businessId']]);
+      mk('settings',{keyPath:'key'});
+    };
+  });
+}
+const dbTx = (st,m='readonly')=>db.transaction(st,m).objectStore(st);
+const dbAdd = (st,d)=>new Promise((res,rej)=>{ d.updatedAt=d.createdAt=new Date().toISOString(); const r=dbTx(st,'readwrite').add(d); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const dbPut = (st,d)=>new Promise((res,rej)=>{ d.updatedAt=new Date().toISOString(); const r=dbTx(st,'readwrite').put(d); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const dbDel = (st,id)=>new Promise((res,rej)=>{ const r=dbTx(st,'readwrite').delete(id); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); });
+const dbGet = (st,id)=>new Promise((res,rej)=>{ const r=dbTx(st).get(id); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const dbAll = (st)=>new Promise((res,rej)=>{ const r=dbTx(st).getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const dbIdx = (st,idx,val)=>new Promise((res,rej)=>{ const r=dbTx(st).index(idx).getAll(val); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const dbSetting = async k=>{ const r=await dbGet('settings',k); return r?r.value:null; };
+const dbSetSetting = (k,v)=>dbPut('settings',{key:k,value:v});
+
+async function addSale(sale,items){
+  const sid=await dbAdd('sales',sale);
+  for(const i of items){
+    i.saleId=sid; await dbAdd('saleItems',i);
+    const p=await dbGet('products',i.productId);
+    if(p){ p.stock=(p.stock||0)-i.quantity; await dbPut('products',p); }
+  }
+  if(sale.customerId && sale.paymentType==='udhar'){
+    const c=await dbGet('customers',sale.customerId);
+    if(c){ c.balance=(c.balance||0)+sale.total; await dbPut('customers',c); }
+  }
+  return sid;
+}
+async function doPayment(pay){
+  await dbAdd('payments',pay);
+  const c=await dbGet('customers',pay.customerId);
+  if(c){ c.balance=Math.max(0,(c.balance||0)-pay.amount); await dbPut('customers',c); }
+}
+async function addPurchase(pur){
+  await dbAdd('purchases',pur);
+  if(pur.productId){
+    const p=await dbGet('products',pur.productId);
+    if(p){ p.stock=(p.stock||0)+(pur.quantity||0); await dbPut('products',p); }
+  }
+}
+
+// ====================================================
+// SEED DEMO DATA
+// ====================================================
+async function seedDemo(){
+  const ex=await dbAll('businesses');
+  if(ex.length>0) return;
+  const b1=await dbAdd('businesses',{name:'جنرل اسٹور',type:'General Store',currency:'PKR',address:'مین بازار',phone:'0300-1234567'});
+  const b2=await dbAdd('businesses',{name:'کولڈ ڈرنک شاپ',type:'Cold Drink Shop',currency:'PKR',address:'اسکول کے قریب',phone:'0301-7654321'});
+  const prods=[
+    {businessId:b1,name:'چاول (1کلو)',category:'Grains',costPrice:80,salePrice:100,stock:50,supplier:'علی ٹریڈرز'},
+    {businessId:b1,name:'چینی (1کلو)',category:'Essentials',costPrice:85,salePrice:105,stock:40,supplier:'احمد کمپنی'},
+    {businessId:b1,name:'کھانے کا تیل (1لٹر)',category:'Oil',costPrice:300,salePrice:350,stock:8,supplier:'رضا ٹریڈرز'},
+    {businessId:b1,name:'آٹا (5کلو)',category:'Grains',costPrice:250,salePrice:290,stock:25,supplier:'علی ٹریڈرز'},
+    {businessId:b1,name:'نمک (500گرام)',category:'Essentials',costPrice:25,salePrice:35,stock:5,supplier:'احمد کمپنی'},
+    {businessId:b2,name:'پیپسی (250ملی)',category:'Drinks',costPrice:30,salePrice:40,stock:120,supplier:'PepsiCo'},
+    {businessId:b2,name:'سپرائٹ (500ملی)',category:'Drinks',costPrice:50,salePrice:65,stock:80,supplier:'CocaCola'},
+    {businessId:b2,name:'پانی (1.5لٹر)',category:'Water',costPrice:40,salePrice:55,stock:4,supplier:'نیسلے'},
+  ];
+  for(const p of prods) await dbAdd('products',p);
+  await dbAdd('customers',{businessId:b1,name:'احمد خان',phone:'0300-1111111',address:'بلاک A',balance:500});
+  await dbAdd('customers',{businessId:b1,name:'سارہ بی بی',phone:'0301-2222222',address:'بلاک B',balance:0});
+  await dbAdd('customers',{businessId:b2,name:'بلال احمد',phone:'0302-3333333',address:'مین روڈ',balance:200});
+  await dbAdd('suppliers',{businessId:b1,name:'علی ٹریڈرز',phone:'0303-4444444',product:'چاول، آٹا',city:'لاہور'});
+  await dbAdd('suppliers',{businessId:b1,name:'احمد کمپنی',phone:'0304-5555555',product:'چینی، نمک',city:'کراچی'});
+  const now=new Date().toISOString();
+  const sid=await dbAdd('sales',{businessId:b1,billNumber:'1001',date:now,total:450,profit:85,paymentType:'cash',customerId:null,itemCount:2,createdAt:now,updatedAt:now});
+  await dbAdd('saleItems',{saleId:sid,productId:1,name:'چاول (1کلو)',quantity:3,salePrice:100,costPrice:80,total:300,createdAt:now,updatedAt:now});
+  await dbAdd('saleItems',{saleId:sid,productId:2,name:'چینی (1کلو)',quantity:1,salePrice:105,costPrice:85,total:105,createdAt:now,updatedAt:now});
+  await dbSetSetting('currentBusiness',b1);
+  await dbSetSetting('language','ur');
+  await dbSetSetting('currency','PKR');
+  await dbSetSetting('lowStockThreshold',10);
+  await dbSetSetting('shopName','میری دکان');
+}
+
+// ====================================================
+// LOAD DATA
+// ====================================================
+async function loadAll(){
+  if(!S.biz) return;
+  S.prods=await dbIdx('products','biz',S.biz);
+  S.custs=await dbIdx('customers','biz',S.biz);
+  S.supps=await dbIdx('suppliers','biz',S.biz);
+  S.sales=await dbIdx('sales','biz',S.biz);
+  const bills=S.sales.map(s=>parseInt(s.billNumber)||0);
+  S.billNo=bills.length?Math.max(...bills)+1:1001;
+  updateLSBadge();
+}
+function updateLSBadge(){
+  const n=S.prods.filter(p=>p.stock<=S.lsThresh).length;
+  const b=byId('ls-badge');
+  if(b){ b.textContent=n; b.style.display=n>0?'block':'none'; }
+}
+
+// ====================================================
+// NAVIGATION
+// ====================================================
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.dn-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(n=>n.classList.remove('active'));
+  byId('pg-'+page)?.classList.add('active');
+  document.querySelector(`.dn-item[data-page="${page}"]`)?.classList.add('active');
+  document.querySelector(`.bn-item[data-p="${page}"]`)?.classList.add('active');
+  updateTopbarTitle(page);
+  closeDrawer();
+  if(page==='dashboard') loadDash();
+  else if(page==='products') renderProds(S.prods);
+  else if(page==='billing') loadBilling();
+  else if(page==='customers') renderCusts(S.custs);
+  else if(page==='suppliers') renderSupps(S.supps);
+  else if(page==='reports') loadReports();
+  else if(page==='purchases') loadPurchases();
+  else if(page==='settings') loadSettings();
+}
+
+// ====================================================
+// DRAWER
+// ====================================================
+function openDrawer(){ byId('drawer').classList.add('open'); byId('dr-ov').classList.add('show'); }
+function closeDrawer(){ byId('drawer').classList.remove('open'); byId('dr-ov').classList.remove('show'); }
+function toggleBizDrop(){ byId('biz-drop').classList.toggle('show'); }
+
+async function loadBizSwitcher(){
+  S.bizList=await dbAll('businesses');
+  const cur=S.bizList.find(b=>b.id===S.biz);
+  if(cur){
+    byId('dr-biz-icon').textContent=bizIcons[cur.type]||'🏬';
+    byId('dr-biz-name').textContent=cur.name;
+    byId('dr-biz-type').textContent=cur.type||t('biz_type');
+  }
+  byId('biz-drop').innerHTML=
+    S.bizList.map(b=>`<div class="bd-item ${b.id===S.biz?'cur':''}" onclick="switchBiz(${b.id})">${bizIcons[b.type]||'🏬'} ${b.name}</div>`).join('')+
+    `<div class="bd-add" onclick="openBizModal()">${t('add_biz')}</div>`;
+}
+async function switchBiz(id){
+  S.biz=id; await dbSetSetting('currentBusiness',id);
+  byId('biz-drop').classList.remove('show');
+  await loadAll(); await loadBizSwitcher();
+  go('dashboard');
+  toast(`${t('msg_biz_switched')}: ${S.bizList.find(b=>b.id===id)?.name||''}`, 'ok');
+}
+
+// ====================================================
+// TOAST
+// ====================================================
+function toast(msg,type='ok'){
+  const icons={ok:'✅',err:'❌',warn:'⚠️',info:'ℹ️'};
+  const el=document.createElement('div');
+  el.className=`toast${type==='err'?' err':type==='warn'?' warn':''}`;
+  el.innerHTML=`${icons[type]||'✅'} ${msg}`;
+  byId('toast-wrap').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+function cm(id){ byId(id)?.classList.add('hidden'); }
+
+// ====================================================
+// DASHBOARD
+// ====================================================
+async function loadDash(){
+  const today=new Date().toISOString().split('T')[0];
+  const month=today.substring(0,7);
+  const ts=S.sales.filter(s=>s.date?.startsWith(today));
+  const ms=S.sales.filter(s=>s.date?.startsWith(month));
+  const ls=S.prods.filter(p=>p.stock<=S.lsThresh);
+  const pc=S.custs.filter(c=>c.balance>0);
+  byId('s-ts').textContent=fmt(ts.reduce((a,x)=>a+(x.total||0),0));
+  byId('s-tp').textContent=fmt(ts.reduce((a,x)=>a+(x.profit||0),0));
+  byId('s-to').textContent=ts.length;
+  byId('s-ms').textContent=fmt(ms.reduce((a,x)=>a+(x.total||0),0));
+  byId('s-ls').textContent=ls.length;
+  byId('s-pp').textContent=fmt(pc.reduce((a,c)=>a+(c.balance||0),0));
+
+  byId('ls-list').innerHTML=ls.slice(0,5).map(p=>`
+    <div class="ls-item"><span style="font-size:22px">📦</span>
+      <div style="flex:1"><div class="ls-name">${p.name}</div>
+      <div class="ls-qty">⚠️ ${p.stock} ${t('left')}</div></div>
+      <span class="badge ${p.stock<=0?'b-r':'b-y'}">${p.stock<=0?t('out'):t('low')}</span>
+    </div>`).join('')||`<div class="empty" style="padding:20px"><div class="ei">✅</div><div style="font-size:13px;font-weight:700">${t('empty_all_ok')}</div></div>`;
+
+  byId('pnd-list').innerHTML=pc.slice(0,5).map(c=>`
+    <div class="pnd-item">
+      <div class="pnd-av">${c.name.charAt(0).toUpperCase()}</div>
+      <div><div class="pnd-name">${c.name}</div><div class="pnd-ph">${c.phone||''}</div></div>
+      <div class="pnd-amt">${fmt(c.balance)}</div>
+    </div>`).join('')||`<div class="empty" style="padding:20px"><div class="ei">💚</div><div style="font-size:13px;font-weight:700">${t('empty_no_pending')}</div></div>`;
+
+  drawDashCharts();
+}
+function drawDashCharts(){
+  const days=[],sal=[],prof=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().split('T')[0];
+    days.push(d.toLocaleDateString(S.lang==='ur'?'ur-PK':'en',{weekday:'short'}));
+    const dd=S.sales.filter(s=>s.date?.startsWith(ds));
+    sal.push(dd.reduce((a,x)=>a+(x.total||0),0));
+    prof.push(dd.reduce((a,x)=>a+(x.profit||0),0));
+  }
+  const cfg={responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#8899bb'},grid:{color:'#1e2d47'}},x:{ticks:{color:'#8899bb'},grid:{display:false}}}};
+  if(S.ch1) S.ch1.destroy();
+  if(S.ch2) S.ch2.destroy();
+  S.ch1=new Chart(byId('ch-sales').getContext('2d'),{type:'bar',data:{labels:days,datasets:[{label:t('lbl_today_sales'),data:sal,backgroundColor:'rgba(0,229,176,.4)',borderColor:'#00e5b0',borderWidth:2,borderRadius:6}]},options:cfg});
+  S.ch2=new Chart(byId('ch-profit').getContext('2d'),{type:'line',data:{labels:days,datasets:[{label:t('lbl_profit'),data:prof,backgroundColor:'rgba(167,139,250,.15)',borderColor:'#a78bfa',borderWidth:2,fill:true,tension:.4,pointBackgroundColor:'#a78bfa',pointRadius:5}]},options:cfg});
+}
+
+// ====================================================
+// PRODUCTS
+// ====================================================
+function renderProds(prods,q=''){
+  let f=prods;
+  if(q) f=prods.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||(p.category||'').toLowerCase().includes(q.toLowerCase()));
+  const tb=byId('prod-tb');
+  if(!f.length){ tb.innerHTML=`<tr class="no-row"><td colspan="8">${t('empty_no_prod')}</td></tr>`; return; }
+  tb.innerHTML=f.map(p=>{
+    const ss=p.stock<=0?'b-r':p.stock<=S.lsThresh?'b-y':'b-g';
+    return `<tr>
+      <td><div class="td-n">${p.name}</div><div class="td-s">${p.barcode||''}</div></td>
+      <td><span class="badge b-b">${p.category||'-'}</span></td>
+      <td style="font-weight:700">${fmt(p.costPrice)}</td>
+      <td style="font-weight:900;color:var(--acc)">${fmt(p.salePrice)}</td>
+      <td><span class="badge ${ss}">${p.stock<=0?t('out'):p.stock}</span></td>
+      <td>${p.supplier||'-'}</td>
+      <td style="color:var(--green);font-weight:700">${fmt(p.salePrice-p.costPrice)}</td>
+      <td><div class="ta">
+        <button class="ab ab-e" onclick="openEditProd(${p.id})">✏️ ${t('btn_save').includes('محفوظ')?'ترمیم':'Edit'}</button>
+        <button class="ab ab-d" onclick="delProd(${p.id})">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function srchProd(q){ renderProds(S.prods,q); }
+function openProdModal(){
+  S.editProd=null;
+  byId('mp-title').textContent=t('modal_add_product');
+  ['p-nm','p-cat','p-cp','p-sp','p-stk','p-sup','p-bc'].forEach(id=>{ const el=byId(id); if(el) el.value=''; });
+  byId('mo-prod').classList.remove('hidden');
+}
+async function openEditProd(id){
+  const p=S.prods.find(x=>x.id===id); if(!p) return;
+  S.editProd=id;
+  byId('mp-title').textContent=t('edit_prod');
+  byId('p-nm').value=p.name||''; byId('p-cat').value=p.category||'';
+  byId('p-cp').value=p.costPrice||''; byId('p-sp').value=p.salePrice||'';
+  byId('p-stk').value=p.stock||''; byId('p-sup').value=p.supplier||'';
+  byId('p-bc').value=p.barcode||'';
+  byId('mo-prod').classList.remove('hidden');
+}
+async function saveProd(){
+  const d={businessId:S.biz,name:byId('p-nm').value.trim(),category:byId('p-cat').value.trim(),costPrice:parseFloat(byId('p-cp').value)||0,salePrice:parseFloat(byId('p-sp').value)||0,stock:parseInt(byId('p-stk').value)||0,supplier:byId('p-sup').value.trim(),barcode:byId('p-bc').value.trim()};
+  if(!d.name){ toast(t('msg_name_req'),'err'); return; }
+  if(S.editProd){ d.id=S.editProd; await dbPut('products',d); toast(t('msg_updated')); }
+  else{ await dbAdd('products',d); toast(t('msg_added')); }
+  cm('mo-prod'); S.prods=await dbIdx('products','biz',S.biz); renderProds(S.prods); updateLSBadge();
+}
+async function delProd(id){
+  if(!confirm(t('confirm_del_prod'))) return;
+  await dbDel('products',id); S.prods=S.prods.filter(p=>p.id!==id);
+  renderProds(S.prods); updateLSBadge(); toast(t('msg_deleted'),'warn');
+}
+
+// ====================================================
+// BILLING
+// ====================================================
+function loadBilling(){
+  renderBillGrid(S.prods);
+  byId('bill-no-disp').textContent=`${t('bill_no')}${S.billNo}`;
+  const cs=byId('bill-cust');
+  cs.innerHTML=`<option value="">${t('lbl_customer')}</option>`+S.custs.map(c=>`<option value="${c.id}">${c.name} (${fmt(c.balance||0)})</option>`).join('');
+  updateCart();
+}
+function renderBillGrid(prods,q=''){
+  let f=prods;
+  if(q) f=prods.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||(p.category||'').toLowerCase().includes(q.toLowerCase()));
+  byId('bill-grid').innerHTML=f.map(p=>`
+    <div class="pc ${p.stock<=0?'oos':''}" onclick="${p.stock>0?`addCart(${p.id})`:''}">
+      <div class="pc-icon">📦</div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-price">${fmt(p.salePrice)}</div>
+      <div class="pc-stk">${p.stock<=0?t('out'):`${p.stock} ${t('left')}`}</div>
+    </div>`).join('')||`<div style="color:var(--t3);padding:20px;text-align:center">${t('empty_no_prod')}</div>`;
+}
+function srchBill(q){ renderBillGrid(S.prods,q); }
+function addCart(pid){
+  const p=S.prods.find(x=>x.id===pid); if(!p||p.stock<=0) return;
+  const ex=S.cart.find(i=>i.pid===pid);
+  if(ex){ if(ex.qty>=p.stock){toast(t('msg_no_stock'),'warn');return;} ex.qty++; ex.tot=ex.qty*p.sp; }
+  else{ S.cart.push({pid,name:p.name,sp:p.salePrice,cp:p.costPrice,qty:1,tot:p.salePrice,maxS:p.stock}); }
+  updateCart();
+}
+function rmCart(pid){ S.cart=S.cart.filter(i=>i.pid!==pid); updateCart(); }
+function adjQty(pid,d){ const it=S.cart.find(i=>i.pid===pid); if(!it) return; it.qty=Math.max(1,Math.min(it.qty+d,it.maxS)); it.tot=it.qty*it.sp; updateCart(); }
+function setQty(pid,v){ const it=S.cart.find(i=>i.pid===pid); if(!it) return; it.qty=Math.max(1,Math.min(parseInt(v)||1,it.maxS)); it.tot=it.qty*it.sp; updateCart(); }
+function clearCart(){ S.cart=[]; updateCart(); }
+function updateCart(){
+  const cb=byId('cart-body');
+  if(!S.cart.length){
+    cb.innerHTML=`<div class="empty" style="padding:30px 20px"><div class="ei">🛒</div><div class="et">${t('empty_cart')}</div></div>`;
+  } else {
+    cb.innerHTML=S.cart.map(it=>`
+      <div class="ci">
+        <div><div class="ci-name">${it.name}</div><div class="ci-pr">${fmt(it.sp)} ${t('each')}</div></div>
+        <div class="qty-wrap">
+          <button class="qb" onclick="adjQty(${it.pid},-1)">−</button>
+          <input class="qi" type="number" value="${it.qty}" min="1" max="${it.maxS}" onchange="setQty(${it.pid},this.value)">
+          <button class="qb" onclick="adjQty(${it.pid},1)">+</button>
+        </div>
+        <div class="ci-tot">${fmt(it.tot)}</div>
+        <span class="ci-rm" onclick="rmCart(${it.pid})">✕</span>
+      </div>`).join('');
+  }
+  const sub=S.cart.reduce((a,i)=>a+i.tot,0);
+  const prof=S.cart.reduce((a,i)=>a+(i.sp-i.cp)*i.qty,0);
+  const disc=parseFloat(byId('bill-disc')?.value||0);
+  const tot=Math.max(0,sub-disc);
+  byId('c-cnt').textContent=S.cart.length;
+  byId('c-sub').textContent=fmt(sub);
+  byId('c-prof').textContent=fmt(prof);
+  byId('c-tot').textContent=fmt(tot);
+}
+function setPay(t2){
+  S.payType=t2;
+  document.querySelectorAll('.pt-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.pt-btn[data-pt="${t2}"]`)?.classList.add('active');
+  byId('cust-row').style.display=t2==='udhar'?'block':'none';
+}
+async function saveBill(){
+  if(!S.cart.length){ toast(t('msg_cart_empty'),'err'); return; }
+  const disc=parseFloat(byId('bill-disc').value||0);
+  const sub=S.cart.reduce((a,i)=>a+i.tot,0);
+  const tot=Math.max(0,sub-disc);
+  const prof=S.cart.reduce((a,i)=>a+(i.sp-i.cp)*i.qty,0)-disc;
+  const cid=byId('bill-cust').value||null;
+  await addSale(
+    {businessId:S.biz,billNumber:S.billNo.toString(),date:new Date().toISOString(),subtotal:sub,discount:disc,total:tot,profit:prof,paymentType:S.payType,customerId:cid?parseInt(cid):null,itemCount:S.cart.length},
+    S.cart.map(i=>({productId:i.pid,name:i.name,quantity:i.qty,salePrice:i.sp,costPrice:i.cp,total:i.tot}))
+  );
+  toast(`${t('bill_no')}${S.billNo} ${t('msg_bill_saved')}`,'ok');
+  S.billNo++; S.cart=[];
+  S.prods=await dbIdx('products','biz',S.biz);
+  S.sales=await dbIdx('sales','biz',S.biz);
+  updateCart(); renderBillGrid(S.prods);
+  byId('bill-no-disp').textContent=`${t('bill_no')}${S.billNo}`;
+  byId('bill-disc').value=''; updateLSBadge();
+}
+function printBill(){
+  if(!S.cart.length){ toast(t('msg_cart_empty'),'err'); return; }
+  const biz=S.bizList.find(b=>b.id===S.biz);
+  const disc=parseFloat(byId('bill-disc')?.value||0);
+  const sub=S.cart.reduce((a,i)=>a+i.tot,0);
+  const tot=Math.max(0,sub-disc);
+  const now=new Date();
+  const html=`<div style="font-family:'Courier New',monospace;font-size:12px;color:#000;background:#fff;padding:8mm;width:${S.printer};direction:${S.lang==='ur'?'rtl':'ltr'}">
+    <div style="text-align:center;font-weight:bold;font-size:15px">${S.shopName}</div>
+    <div style="text-align:center">${biz?.address||''}</div>
+    <div style="border-top:1px dashed #000;margin:5px 0"></div>
+    <div style="display:flex;justify-content:space-between"><span>${t('bill_no')}${S.billNo}</span><span>${now.toLocaleDateString()}</span></div>
+    <div style="border-top:1px dashed #000;margin:5px 0"></div>
+    <table style="width:100%;font-size:10px">
+      <tr><th style="text-align:left">${t('th_product')}</th><th>${t('th_qty')}</th><th style="text-align:right">${t('th_sale')}</th><th style="text-align:right">کُل</th></tr>
+      ${S.cart.map(i=>`<tr><td>${i.name}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">${i.sp}</td><td style="text-align:right">${i.tot}</td></tr>`).join('')}
+    </table>
+    <div style="border-top:1px dashed #000;margin:5px 0"></div>
+    ${disc>0?`<div style="display:flex;justify-content:space-between"><span>${t('lbl_discount')}:</span><span>-${S.cur} ${disc}</span></div>`:''}
+    <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:14px"><span>${t('lbl_total')}</span><span>${S.cur} ${tot}</span></div>
+    <div style="border-top:1px dashed #000;margin:5px 0"></div>
+    <div style="text-align:center">${t('paid')}${S.payType}</div>
+    <div style="text-align:center;margin-top:8px">${t('thank_you')}</div>
+  </div>`;
+  const w=window.open('','_blank','width=380,height=600');
+  w.document.write(`<!DOCTYPE html><html><body>${html}<script>window.print();window.close();<\/script></body></html>`);
+  w.document.close();
+}
+function waBill(){
+  if(!S.cart.length){ toast(t('msg_cart_empty'),'err'); return; }
+  const biz=S.bizList.find(b=>b.id===S.biz);
+  const disc=parseFloat(byId('bill-disc')?.value||0);
+  const sub=S.cart.reduce((a,i)=>a+i.tot,0);
+  const tot=Math.max(0,sub-disc);
+  const now=new Date();
+  let m=`🏪 *${S.shopName}*\n📍 ${biz?.address||''}\n━━━━━━━━━━━━━━━━\n🧾 *${t('bill_no')}${S.billNo}*\n📅 ${now.toLocaleDateString()}\n━━━━━━━━━━━━━━━━\n`;
+  S.cart.forEach(i=>{ m+=`• ${i.name} ×${i.qty} = ${S.cur} ${i.tot}\n`; });
+  m+=`━━━━━━━━━━━━━━━━\n`;
+  if(disc>0) m+=`🏷️ ${t('lbl_discount')}: -${S.cur} ${disc}\n`;
+  m+=`💰 *${t('lbl_total')} ${S.cur} ${tot}*\n💳 ${S.payType}\n━━━━━━━━━━━━━━━━\n✨ ${t('thank_you')}`;
+  const ph=byId('bill-wa')?.value||'';
+  const url=ph?`https://wa.me/${ph.replace(/\D/g,'')}?text=${encodeURIComponent(m)}`:`https://wa.me/?text=${encodeURIComponent(m)}`;
+  window.open(url,'_blank');
+}
+
+// ====================================================
+// CUSTOMERS
+// ====================================================
+function renderCusts(custs,q=''){
+  let f=custs;
+  if(q) f=custs.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||(c.phone||'').includes(q));
+  const tb=byId('cust-tb');
+  if(!f.length){ tb.innerHTML=`<tr class="no-row"><td colspan="6">${t('empty_no_cust')}</td></tr>`; return; }
+  tb.innerHTML=f.map(c=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:9px">
+      <div class="pnd-av">${c.name.charAt(0).toUpperCase()}</div>
+      <div><div class="td-n">${c.name}</div><div class="td-s">${c.address||''}</div></div>
+    </div></td>
+    <td>${c.phone||'-'}</td>
+    <td>${c.address||'-'}</td>
+    <td style="font-weight:900;color:${c.balance>0?'var(--red)':'var(--green)'}">${fmt(c.balance||0)}</td>
+    <td><span class="badge ${c.balance>0?'b-r':'b-g'}">${c.balance>0?t('udhar_lbl'):t('clear_lbl')}</span></td>
+    <td><div class="ta">
+      ${c.balance>0?`<button class="ab ab-p" onclick="openPay(${c.id})">💰</button>`:''}
+      <button class="ab ab-v" onclick="viewHist(${c.id})">📋</button>
+      <button class="ab ab-e" onclick="openEditCust(${c.id})">✏️</button>
+      <button class="ab ab-d" onclick="delCust(${c.id})">🗑️</button>
+    </div></td>
+  </tr>`).join('');
+}
+function srchCust(q){ renderCusts(S.custs,q); }
+function openCustModal(){
+  S.editCust=null; byId('mc-title').textContent=t('modal_add_customer');
+  ['c-nm','c-ph','c-addr'].forEach(id=>{ const e=byId(id); if(e) e.value=''; });
+  byId('c-bal').value=0; byId('mo-cust').classList.remove('hidden');
+}
+async function openEditCust(id){
+  const c=S.custs.find(x=>x.id===id); if(!c) return;
+  S.editCust=id; byId('mc-title').textContent=c.name;
+  byId('c-nm').value=c.name||''; byId('c-ph').value=c.phone||'';
+  byId('c-addr').value=c.address||''; byId('c-bal').value=c.balance||0;
+  byId('mo-cust').classList.remove('hidden');
+}
+async function saveCust(){
+  const d={businessId:S.biz,name:byId('c-nm').value.trim(),phone:byId('c-ph').value.trim(),address:byId('c-addr').value.trim(),balance:parseFloat(byId('c-bal').value)||0};
+  if(!d.name){ toast(t('msg_name_req'),'err'); return; }
+  if(S.editCust){ d.id=S.editCust; await dbPut('customers',d); toast(t('msg_updated')); }
+  else{ await dbAdd('customers',d); toast(t('msg_added')); }
+  cm('mo-cust'); S.custs=await dbIdx('customers','biz',S.biz); renderCusts(S.custs);
+}
+async function delCust(id){
+  if(!confirm(t('confirm_del_cust'))) return;
+  await dbDel('customers',id); S.custs=S.custs.filter(c=>c.id!==id); renderCusts(S.custs); toast(t('msg_deleted'),'warn');
+}
+function openPay(cid){
+  S.selCust=cid; const c=S.custs.find(x=>x.id===cid);
+  byId('mpay-title').textContent=`${t('modal_payment')} – ${c?.name}`;
+  byId('pay-bal').textContent=fmt(c?.balance||0);
+  byId('pay-amt').value=c?.balance||''; byId('pay-note').value='';
+  byId('mo-pay').classList.remove('hidden');
+}
+async function savePayment(){
+  const amt=parseFloat(byId('pay-amt').value)||0;
+  if(!amt||amt<=0){ toast(t('msg_fill_all'),'err'); return; }
+  await doPayment({customerId:S.selCust,businessId:S.biz,amount:amt,note:byId('pay-note').value||'',date:new Date().toISOString()});
+  toast(t('msg_payment_saved'),'ok'); cm('mo-pay');
+  S.custs=await dbIdx('customers','biz',S.biz); renderCusts(S.custs);
+}
+async function viewHist(cid){
+  const c=S.custs.find(x=>x.id===cid);
+  const sales=await dbIdx('sales','cust',cid);
+  const pays=await dbIdx('payments','cust',cid);
+  const all=[
+    ...sales.map(s=>({dt:s.date,type:'sale',desc:`${t('bill_no')}${s.billNumber}`,amt:s.total,db:true})),
+    ...pays.map(p=>({dt:p.date,type:'pay',desc:p.note||t('msg_payment_saved'),amt:p.amount,db:false}))
+  ].sort((a,b)=>new Date(b.dt)-new Date(a.dt));
+  byId('mh-title').textContent=`📋 ${c?.name}`;
+  byId('hist-bal').textContent=fmt(c?.balance||0);
+  byId('hist-list').innerHTML=all.length?all.map(i=>`
+    <div class="hist-item">
+      <div class="hist-dt">${new Date(i.dt).toLocaleDateString()}</div>
+      <div class="hist-desc">${i.type==='sale'?'🧾':'💰'} ${i.desc}</div>
+      <div class="hist-amt ${i.db?'db':'cr'}">${i.db?'+':'-'}${fmt(i.amt)}</div>
+    </div>`).join(''):`<div style="text-align:center;color:var(--t3);padding:24px">${t('empty_no_hist')}</div>`;
+  byId('mo-hist').classList.remove('hidden');
+}
+
+// ====================================================
+// SUPPLIERS
+// ====================================================
+function renderSupps(supps,q=''){
+  let f=supps;
+  if(q) f=supps.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())||(s.phone||'').includes(q));
+  const tb=byId('supp-tb');
+  if(!f.length){ tb.innerHTML=`<tr class="no-row"><td colspan="5">${t('empty_no_supp')}</td></tr>`; return; }
+  tb.innerHTML=f.map(s=>`<tr>
+    <td class="td-n">${s.name}</td>
+    <td>${s.phone||'-'}</td>
+    <td>${s.product||'-'}</td>
+    <td>${s.city||'-'}</td>
+    <td><div class="ta">
+      ${s.phone?`<button class="ab ab-v" onclick="window.location='tel:${s.phone}'">📞</button>`:''}
+      <button class="ab ab-e" onclick="openEditSupp(${s.id})">✏️</button>
+      <button class="ab ab-d" onclick="delSupp(${s.id})">🗑️</button>
+    </div></td>
+  </tr>`).join('');
+}
+function srchSupp(q){ renderSupps(S.supps,q); }
+function openSuppModal(){
+  S.editSupp=null; byId('ms-title').textContent=t('modal_add_supplier');
+  ['s-nm','s-ph','s-ct','s-pr'].forEach(id=>{ const e=byId(id); if(e) e.value=''; });
+  byId('mo-supp').classList.remove('hidden');
+}
+async function openEditSupp(id){
+  const s=S.supps.find(x=>x.id===id); if(!s) return;
+  S.editSupp=id; byId('ms-title').textContent=s.name;
+  byId('s-nm').value=s.name||''; byId('s-ph').value=s.phone||'';
+  byId('s-ct').value=s.city||''; byId('s-pr').value=s.product||'';
+  byId('mo-supp').classList.remove('hidden');
+}
+async function saveSupp(){
+  const d={businessId:S.biz,name:byId('s-nm').value.trim(),phone:byId('s-ph').value.trim(),city:byId('s-ct').value.trim(),product:byId('s-pr').value.trim()};
+  if(!d.name){ toast(t('msg_name_req'),'err'); return; }
+  if(S.editSupp){ d.id=S.editSupp; await dbPut('suppliers',d); toast(t('msg_updated')); }
+  else{ await dbAdd('suppliers',d); toast(t('msg_added')); }
+  cm('mo-supp'); S.supps=await dbIdx('suppliers','biz',S.biz); renderSupps(S.supps);
+}
+async function delSupp(id){
+  if(!confirm(t('confirm_del_supp'))) return;
+  await dbDel('suppliers',id); S.supps=S.supps.filter(s=>s.id!==id); renderSupps(S.supps); toast(t('msg_deleted'),'warn');
+}
+
+// ====================================================
+// PURCHASES
+// ====================================================
+async function loadPurchases(){
+  const ss=byId('pur-sup'); ss.innerHTML=`<option value="">${t('lbl_supplier')}</option>`+S.supps.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  const ps=byId('pur-prod'); ps.innerHTML=`<option value="">${t('lbl_product')}</option>`+S.prods.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  byId('pur-date').value=new Date().toISOString().split('T')[0];
+  const purcs=await dbIdx('purchases','biz',S.biz);
+  const tb=byId('purch-tb');
+  if(!purcs.length){ tb.innerHTML=`<tr class="no-row"><td colspan="6">${t('empty_no_purch')}</td></tr>`; return; }
+  tb.innerHTML=[...purcs].reverse().map(p=>{
+    const sup=S.supps.find(s=>s.id===p.supplierId);
+    const prod=S.prods.find(x=>x.id===p.productId);
+    return `<tr><td>${new Date(p.date||p.createdAt).toLocaleDateString()}</td>
+      <td class="td-n">${sup?.name||p.supplierName||'-'}</td>
+      <td>${prod?.name||p.productName||'-'}</td>
+      <td>${p.quantity||0}</td>
+      <td style="font-weight:700">${fmt(p.purchasePrice||0)}</td>
+      <td style="font-weight:900;color:var(--acc)">${fmt((p.purchasePrice||0)*(p.quantity||0))}</td>
+    </tr>`;
+  }).join('');
+}
+async function savePurch(){
+  const sid=parseInt(byId('pur-sup').value)||null;
+  const pid=parseInt(byId('pur-prod').value)||null;
+  const qty=parseInt(byId('pur-qty').value)||0;
+  const price=parseFloat(byId('pur-price').value)||0;
+  if(!sid||!pid||!qty){ toast(t('msg_fill_all'),'err'); return; }
+  const sup=S.supps.find(s=>s.id===sid); const prod=S.prods.find(p=>p.id===pid);
+  await addPurchase({businessId:S.biz,supplierId:sid,productId:pid,supplierName:sup?.name,productName:prod?.name,quantity:qty,purchasePrice:price,date:new Date(byId('pur-date').value||new Date()).toISOString()});
+  toast(t('msg_purchase_saved'),'ok');
+  S.prods=await dbIdx('products','biz',S.biz);
+  byId('pur-qty').value=''; byId('pur-price').value='';
+  await loadPurchases(); updateLSBadge();
+}
+
+// ====================================================
+// REPORTS
+// ====================================================
+async function loadReports(){ await showReport(S.report); }
+async function showReport(type){
+  S.report=type;
+  document.querySelectorAll('.rtab').forEach(tab=>tab.classList.remove('active'));
+  document.querySelector(`.rtab[data-rt="${type}"]`)?.classList.add('active');
+  const today=new Date().toISOString().split('T')[0];
+  const month=today.substring(0,7);
+  const relevant=type==='daily'?S.sales.filter(s=>s.date?.startsWith(today)):S.sales.filter(s=>s.date?.startsWith(month));
+  const total=relevant.reduce((a,x)=>a+(x.total||0),0);
+  const profit=relevant.reduce((a,x)=>a+(x.profit||0),0);
+  let items=0; const prodSales={};
+  for(const s of relevant){
+    const its=await dbIdx('saleItems','saleId',s.id);
+    for(const i of its){ items+=i.quantity; prodSales[i.name]=(prodSales[i.name]||0)+i.quantity; }
+  }
+  const best=Object.entries(prodSales).sort((a,b)=>b[1]-a[1])[0];
+  byId('rv1').textContent=fmt(total); byId('rv2').textContent=fmt(profit);
+  if(type==='daily'){
+    byId('rl1').textContent=t('report_total_sales'); byId('rl2').textContent=t('report_total_profit');
+    byId('rl3').textContent=t('report_items'); byId('rv3').textContent=items;
+  } else {
+    byId('rl1').textContent=t('report_monthly_sales'); byId('rl2').textContent=t('report_monthly_profit');
+    byId('rl3').textContent=t('report_best'); byId('rv3').textContent=best?`${best[0]} (${best[1]})`:'-';
+  }
+  drawRepChart(relevant,type==='daily'?'hourly':'daily');
+}
+function drawRepChart(sales,gb){
+  const ctx=byId('ch-rep')?.getContext('2d'); if(!ctx) return;
+  if(S.ch3) S.ch3.destroy();
+  let lb=[],sd=[],pd=[];
+  if(gb==='hourly'){
+    for(let h=7;h<=22;h++){ lb.push(`${h}:00`); const d=sales.filter(s=>new Date(s.date).getHours()===h); sd.push(d.reduce((a,x)=>a+(x.total||0),0)); pd.push(d.reduce((a,x)=>a+(x.profit||0),0)); }
+  } else {
+    const n=new Date(); const dm=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+    for(let d=1;d<=dm;d++){ lb.push(d); const ds=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const dd=sales.filter(s=>s.date?.startsWith(ds)); sd.push(dd.reduce((a,x)=>a+(x.total||0),0)); pd.push(dd.reduce((a,x)=>a+(x.profit||0),0)); }
+  }
+  S.ch3=new Chart(ctx,{type:'bar',data:{labels:lb,datasets:[{label:t('report_total_sales'),data:sd,backgroundColor:'rgba(0,229,176,.45)',borderColor:'#00e5b0',borderWidth:2,borderRadius:4},{label:t('report_total_profit'),data:pd,type:'line',backgroundColor:'rgba(167,139,250,.15)',borderColor:'#a78bfa',borderWidth:2,fill:false,tension:.4,pointRadius:3,pointBackgroundColor:'#a78bfa'}]},options:{responsive:true,plugins:{legend:{labels:{color:'#8899bb',font:{family:'Nunito',weight:'700'}}}},scales:{y:{ticks:{color:'#8899bb'},grid:{color:'#1e2d47'}},x:{ticks:{color:'#8899bb'},grid:{display:false}}}}});
+}
+
+// ====================================================
+// SETTINGS
+// ====================================================
+function loadSettings(){
+  byId('set-sn').value=S.shopName;
+  byId('set-lang').value=S.lang;
+  byId('set-cur').value=S.cur;
+  byId('set-ls').value=S.lsThresh;
+  byId('set-pr').value=S.printer;
+  renderBizList();
+}
+function renderBizList(){
+  byId('biz-list').innerHTML=S.bizList.map(b=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:9px;background:var(--bg2);border-radius:8px;margin-bottom:7px;border:1px solid var(--border)">
+      <span style="font-size:22px">${bizIcons[b.type]||'🏬'}</span>
+      <div style="flex:1"><div style="font-weight:800">${b.name}</div><div style="font-size:11px;color:var(--t2)">${b.type||''}</div></div>
+      <button class="ab ab-e" onclick="openEditBiz(${b.id})">✏️</button>
+      ${S.bizList.length>1?`<button class="ab ab-d" onclick="delBiz(${b.id})">🗑️</button>`:''}
+    </div>`).join('')||`<div style="color:var(--t3)">${t('no_biz')}</div>`;
+}
+async function saveSettings(){
+  S.shopName=byId('set-sn').value.trim()||'میری دکان';
+  S.lang=byId('set-lang').value;
+  S.cur=byId('set-cur').value;
+  S.lsThresh=parseInt(byId('set-ls').value)||10;
+  S.printer=byId('set-pr').value;
+  await dbSetSetting('shopName',S.shopName);
+  await dbSetSetting('language',S.lang);
+  await dbSetSetting('currency',S.cur);
+  await dbSetSetting('lowStockThreshold',S.lsThresh);
+  await dbSetSetting('printerWidth',S.printer);
+  byId('lang-sel').value=S.lang;
+  applyLang();
+  toast(t('msg_settings_saved'),'ok');
+}
+async function setLang(v){
+  S.lang=v;
+  await dbSetSetting('language',v);
+  byId('lang-sel').value=v;
+  byId('set-lang').value=v;
+  applyLang();
+  toast(t('msg_settings_saved'),'ok');
+}
+function openBizModal(){
+  S.editBiz=null; byId('mb-title').textContent=t('modal_add_business');
+  ['b-nm','b-addr','b-ph'].forEach(id=>{ const e=byId(id); if(e) e.value=''; });
+  byId('b-type').value='General Store'; byId('b-cur').value='PKR';
+  byId('mo-biz').classList.remove('hidden'); byId('biz-drop')?.classList.remove('show');
+}
+async function openEditBiz(id){
+  const b=S.bizList.find(x=>x.id===id); if(!b) return;
+  S.editBiz=id; byId('mb-title').textContent=b.name;
+  byId('b-nm').value=b.name||''; byId('b-type').value=b.type||'General Store';
+  byId('b-addr').value=b.address||''; byId('b-ph').value=b.phone||'';
+  byId('b-cur').value=b.currency||'PKR';
+  byId('mo-biz').classList.remove('hidden');
+}
+async function saveBiz(){
+  const d={name:byId('b-nm').value.trim(),type:byId('b-type').value,address:byId('b-addr').value.trim(),phone:byId('b-ph').value.trim(),currency:byId('b-cur').value||'PKR'};
+  if(!d.name){ toast(t('msg_name_req'),'err'); return; }
+  if(S.editBiz){ d.id=S.editBiz; await dbPut('businesses',d); toast(t('msg_updated')); }
+  else{ await dbAdd('businesses',d); toast(t('msg_biz_added'),'ok'); }
+  cm('mo-biz'); S.bizList=await dbAll('businesses'); await loadBizSwitcher(); renderBizList();
+}
+async function delBiz(id){
+  if(!confirm(t('confirm_del_biz'))) return;
+  await dbDel('businesses',id); S.bizList=S.bizList.filter(b=>b.id!==id);
+  if(S.biz===id){ S.biz=S.bizList[0]?.id; await dbSetSetting('currentBusiness',S.biz); await loadAll(); }
+  await loadBizSwitcher(); renderBizList(); toast(t('msg_deleted'),'warn');
+}
+
+// ====================================================
+// BACKUP / RESTORE
+// ====================================================
+async function exportData(){
+  const all={};
+  for(const st of ['businesses','products','sales','saleItems','customers','suppliers','purchases','payments','settings'])
+    all[st]=await dbAll(st);
+  const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  a.download=`BizManager_Backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url); toast(t('msg_backup_done'),'ok');
+}
+async function exportCSV(){
+  const rows=[['Bill#','Date','Total','Profit','Payment','Items']];
+  for(const s of S.sales) rows.push([s.billNumber,s.date?.split('T')[0],s.total,s.profit,s.paymentType,s.itemCount||0]);
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  a.download=`Sales_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url); toast(t('msg_csv_done'),'ok');
+}
+function importFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json';
+  inp.onchange=async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try{
+      const data=JSON.parse(await file.text());
+      for(const [st,recs] of Object.entries(data)){
+        const tx=db.transaction(st,'readwrite'); const s=tx.objectStore(st);
+        s.clear(); for(const r of recs) s.put(r);
+      }
+      await loadAll(); toast(t('msg_restored'),'ok'); go('dashboard');
+    } catch(err){ toast(t('msg_invalid_file'),'err'); }
+  };
+  inp.click();
+}
+
+// ====================================================
+// PWA
+// ====================================================
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; });
+async function installApp(){
+  if(!deferredPrompt){ toast(t('msg_not_installed'),'info'); return; }
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  if(outcome==='accepted') toast(t('msg_installed'),'ok');
+}
+
+// ====================================================
+// INIT
+// ====================================================
+async function init(){
+  await initDB();
+  await seedDemo();
+  S.biz=await dbSetting('currentBusiness')||1;
+  S.lang=await dbSetting('language')||'ur';
+  S.cur=await dbSetting('currency')||'PKR';
+  S.lsThresh=await dbSetting('lowStockThreshold')||10;
+  S.printer=await dbSetting('printerWidth')||'80mm';
+  S.shopName=await dbSetting('shopName')||'میری دکان';
+  S.bizList=await dbAll('businesses');
+  await loadAll();
+  await loadBizSwitcher();
+  byId('lang-sel').value=S.lang;
+  applyLang();
+  // Service Worker
+  if('serviceWorker' in navigator){
+    const swCode=`const CN='bm-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(CN).then(c=>c.addAll(['/'])).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))))});`;
+    const blob=new Blob([swCode],{type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  }
+  setTimeout(()=>{
+    byId('loading').style.display='none';
+    byId('app').style.display='flex';
+    go('dashboard');
+  },700);
+}
+document.addEventListener('DOMContentLoaded',init);
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.dr-biz')) byId('biz-drop')?.classList.remove('show');
+});
+</script>
+</body>
+</html>
